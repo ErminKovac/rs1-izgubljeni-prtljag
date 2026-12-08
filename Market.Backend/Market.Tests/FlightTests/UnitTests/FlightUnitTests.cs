@@ -1,6 +1,7 @@
 using Market.Application.Common.Exceptions;
 using Market.Application.Modules.Flights.Flights.Commands.Create;
 using Market.Application.Modules.Flights.Flights.Commands.Update;
+using Market.Application.Modules.Flights.Flights.Queries.CheckNumber;
 using Market.Application.Modules.Flights.Flights.Queries.List;
 using Market.Application.Modules.Locations.Airports.Commands.Delete;
 using Market.Domain.Entities.Flights;
@@ -50,23 +51,25 @@ public class FlightUnitTests
     };
 
     [Fact]
-    public void Validator_SameDepartureAndArrivalAirport_Fails()
+    public async Task Validator_SameDepartureAndArrivalAirport_Fails()
     {
-        var validator = new CreateFlightCommandValidator();
+        using var context = GetInMemoryDbContext();
+        var validator = new CreateFlightCommandValidator(context);
 
-        var result = validator.Validate(ValidCommand(1, 5, 5));
+        var result = await validator.ValidateAsync(ValidCommand(1, 5, 5));
 
         Assert.Contains(result.Errors, e => e.PropertyName == nameof(CreateFlightCommand.ArrivalAirportId));
     }
 
     [Fact]
-    public void Validator_ArrivalBeforeDeparture_Fails()
+    public async Task Validator_ArrivalBeforeDeparture_Fails()
     {
-        var validator = new CreateFlightCommandValidator();
+        using var context = GetInMemoryDbContext();
+        var validator = new CreateFlightCommandValidator(context);
         var command = ValidCommand(1, 1, 2);
         command.ArrivalTimeUtc = Departure.AddMinutes(-30);
 
-        var result = validator.Validate(command);
+        var result = await validator.ValidateAsync(command);
 
         Assert.Contains(result.Errors, e => e.PropertyName == nameof(CreateFlightCommand.ArrivalTimeUtc));
     }
@@ -78,11 +81,12 @@ public class FlightUnitTests
     [InlineData("TK", false)]      // no digits
     [InlineData("TK12345", false)] // more than 4 digits
     [InlineData("T-1022", false)]
-    public void Validator_FlightNumberFormat(string flightNumber, bool isValid)
+    public async Task Validator_FlightNumberFormat(string flightNumber, bool isValid)
     {
-        var validator = new CreateFlightCommandValidator();
+        using var context = GetInMemoryDbContext();
+        var validator = new CreateFlightCommandValidator(context);
 
-        var result = validator.Validate(ValidCommand(1, 1, 2, flightNumber));
+        var result = await validator.ValidateAsync(ValidCommand(1, 1, 2, flightNumber));
 
         Assert.Equal(isValid, !result.Errors.Any(e => e.PropertyName == nameof(CreateFlightCommand.FlightNumber)));
     }
@@ -196,5 +200,82 @@ public class FlightUnitTests
         // IST is only the arrival airport, which also counts
         await Assert.ThrowsAsync<MarketConflictException>(() =>
             new DeleteAirportCommandHandler(context).Handle(new DeleteAirportCommand { Id = ist.Id }, CancellationToken.None));
+    }
+
+    // ---- Issue #27: flight number already used on the same day (async validator) ----
+
+    [Fact]
+    public async Task Validator_SameNumberSameDay_FailsOnFlightNumber_ButNextDayPasses()
+    {
+        using var context = GetInMemoryDbContext();
+        var (airline, sjj, ist) = await AddReferenceDataAsync(context);
+        await new CreateFlightCommandHandler(context).Handle(ValidCommand(airline.Id, sjj.Id, ist.Id), CancellationToken.None);
+        var validator = new CreateFlightCommandValidator(context);
+
+        // "tk 1022" later the same day is the same number after normalization
+        var sameDay = ValidCommand(airline.Id, sjj.Id, ist.Id, "tk 1022");
+        sameDay.DepartureTimeUtc = Departure.AddHours(5);
+        sameDay.ArrivalTimeUtc = Departure.AddHours(7);
+        var result = await validator.ValidateAsync(sameDay);
+        var error = Assert.Single(result.Errors, e => e.PropertyName == nameof(CreateFlightCommand.FlightNumber));
+        Assert.Equal("flight.numberTaken", error.ErrorCode);
+
+        var nextDay = ValidCommand(airline.Id, sjj.Id, ist.Id);
+        nextDay.DepartureTimeUtc = Departure.AddDays(1);
+        nextDay.ArrivalTimeUtc = Departure.AddDays(1).AddHours(2);
+        Assert.True((await validator.ValidateAsync(nextDay)).IsValid);
+    }
+
+    [Fact]
+    public async Task UpdateValidator_FlightIsNotADuplicateOfItself()
+    {
+        using var context = GetInMemoryDbContext();
+        var (airline, sjj, ist) = await AddReferenceDataAsync(context);
+        var id = await new CreateFlightCommandHandler(context)
+            .Handle(ValidCommand(airline.Id, sjj.Id, ist.Id), CancellationToken.None);
+
+        var result = await new UpdateFlightCommandValidator(context).ValidateAsync(new UpdateFlightCommand
+        {
+            Id = id,
+            FlightNumber = "TK1022",
+            AirlineId = airline.Id,
+            DepartureAirportId = sjj.Id,
+            ArrivalAirportId = ist.Id,
+            DepartureTimeUtc = Departure.AddHours(1),
+            ArrivalTimeUtc = Departure.AddHours(3)
+        });
+
+        Assert.True(result.IsValid);
+    }
+
+    [Fact]
+    public async Task Validator_InvalidFormat_DoesNotQueryForDuplicates()
+    {
+        using var context = GetInMemoryDbContext();
+        var validator = new CreateFlightCommandValidator(context);
+
+        var result = await validator.ValidateAsync(ValidCommand(1, 1, 2, "T-1022"));
+
+        // only the format error, not a second "already exists" message for the same field
+        Assert.Single(result.Errors, e => e.PropertyName == nameof(CreateFlightCommand.FlightNumber));
+    }
+
+    [Fact]
+    public async Task CheckNumber_ReportsTakenAndFree()
+    {
+        using var context = GetInMemoryDbContext();
+        var (airline, sjj, ist) = await AddReferenceDataAsync(context);
+        var id = await new CreateFlightCommandHandler(context)
+            .Handle(ValidCommand(airline.Id, sjj.Id, ist.Id), CancellationToken.None);
+        var handler = new CheckFlightNumberQueryHandler(context);
+
+        var taken = await handler.Handle(new CheckFlightNumberQuery { FlightNumber = "tk1022", DepartureTimeUtc = Departure.AddHours(8) }, CancellationToken.None);
+        var otherDay = await handler.Handle(new CheckFlightNumberQuery { FlightNumber = "TK1022", DepartureTimeUtc = Departure.AddDays(-1) }, CancellationToken.None);
+        var itself = await handler.Handle(new CheckFlightNumberQuery { FlightNumber = "TK1022", DepartureTimeUtc = Departure, ExcludeFlightId = id }, CancellationToken.None);
+
+        Assert.True(taken.IsTaken);
+        Assert.Equal("TK1022", taken.FlightNumber);
+        Assert.False(otherDay.IsTaken);
+        Assert.False(itself.IsTaken);
     }
 }

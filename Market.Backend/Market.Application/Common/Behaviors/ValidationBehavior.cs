@@ -15,6 +15,9 @@ namespace Market.Application.Common.Behaviors;
 /// <item>Rules that depend on data in the database are checked in the handler: a missing record throws
 /// <c>MarketNotFoundException</c> (404), a duplicate or another conflict with existing data throws
 /// <c>MarketConflictException</c> or <c>MarketBusinessRuleException</c> (409).</item>
+/// <item>Exception: a uniqueness check that belongs to ONE form field may be an async rule (<c>MustAsync</c>) in the
+/// validator, so the 400 response names that field and the form shows the error under it. The only such rule is
+/// the flight number on the same day (issue #27, CreateFlightCommandValidator); the handler checks it once more.</item>
 /// <item>A unique index in the database stays as the last guard: two simultaneous requests can both pass the
 /// check in the handler, and the second insert then fails with <c>DbUpdateException</c> (409).</item>
 /// </list>

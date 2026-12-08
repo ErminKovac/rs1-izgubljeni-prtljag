@@ -65,7 +65,9 @@ export function getValidationMessage(
   }
 
   if (custom[errorKey]) {
-    return { key: custom[errorKey] };
+    // ako je greška objekat (npr. { number: 'TK1022' }), njena polja su parametri prevoda
+    const value = errors[errorKey];
+    return { key: custom[errorKey], params: typeof value === 'object' && value !== null ? value : undefined };
   }
 
   const factory = DEFAULT_MESSAGES[errorKey];

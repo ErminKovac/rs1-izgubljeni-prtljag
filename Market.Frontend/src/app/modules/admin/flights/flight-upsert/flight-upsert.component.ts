@@ -2,7 +2,7 @@ import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { forkJoin, Observable, of } from 'rxjs';
+import { forkJoin, merge, Observable, of } from 'rxjs';
 import { FlightsApiService } from '../../../../api-services/flights/flights-api.service';
 import { UpsertFlightCommand } from '../../../../api-services/flights/flights-api.model';
 import { AirlinesApiService } from '../../../../api-services/airlines/airlines-api.service';
@@ -16,6 +16,7 @@ import {
   ListAirportsRequest
 } from '../../../../api-services/airports/airports-api.model';
 import { combineDateAndTime, toDateOnly, toTimeString } from '../../../../core/forms/date-time';
+import { flightNumberAvailableValidator } from './flight-number-available.validator';
 import { applyServerErrors } from '../../../../core/forms/server-errors';
 import { CrossFieldErrorStateMatcher } from '../../../../core/forms/validators';
 import { getErrorMessage } from '../../../../core/interceptors/error-logging-interceptor.service';
@@ -55,7 +56,7 @@ export function normalizeFlightNumber(value: string | null | undefined): string 
  *  - polazni ≠ dolazni aerodrom (cross-field, grupa)   → CreateFlightCommandValidator
  *  - dolazak nakon polaska, najviše 24 h (grupa)       → CreateFlightCommandValidator
  *  - broj leta počinje oznakom aviokompanije (grupa)   → FlightRules (handler, 409)
- * Duplikat (isti broj leta isti dan) zna samo server (409) – poruka se prikaže iznad forme.
+ *  - isti broj leta isti dan (ASYNC validator, #27)    → CreateFlightCommandValidator (MustAsync)
  */
 @Component({
   selector: 'app-flight-upsert',
@@ -78,7 +79,16 @@ export class FlightUpsertComponent implements OnInit {
       airlineId: new FormControl<number | null>(null, [Validators.required]),
       flightNumber: new FormControl('', {
         nonNullable: true,
-        validators: [Validators.required, flightNumberFormat]
+        validators: [Validators.required, flightNumberFormat],
+        // issue #27: pita server da li isti broj leta tog dana već postoji
+        asyncValidators: [
+          flightNumberAvailableValidator(
+            this.api,
+            normalizeFlightNumber,
+            () => this.departureUtc(),
+            this.data.flightId
+          )
+        ]
       }),
       departureAirportId: new FormControl<number | null>(null, [Validators.required]),
       arrivalAirportId: new FormControl<number | null>(null, [Validators.required]),
@@ -102,6 +112,13 @@ export class FlightUpsertComponent implements OnInit {
   isLoading = true;
   isSaving = false;
   errorMessage: string | null = null;
+
+  /** Lokalni datum + vrijeme polaska iz forme (Date je trenutak, toISOString() ga daje u UTC). */
+  private departureUtc(): Date | null {
+    // forma još ne postoji dok se kontrole kreiraju → nema datuma
+    const controls = this.form?.controls;
+    return controls ? combineDateAndTime(controls.departureDate.value, controls.departureTime.value) : null;
+  }
 
   get selectedAirline(): ListAirlinesQueryDto | undefined {
     return this.airlines.find((a) => a.id === this.form.controls.airlineId.value);
@@ -172,6 +189,11 @@ export class FlightUpsertComponent implements OnInit {
           this.form.controls.arrivalDate.setValue(date);
         }
       });
+
+    // #27: provjera broja leta zavisi i od DANA polaska → kad se datum/vrijeme promijeni, provjeri ponovo
+    merge(this.form.controls.departureDate.valueChanges, this.form.controls.departureTime.valueChanges)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.form.controls.flightNumber.updateValueAndValidity());
   }
 
   /**
@@ -209,7 +231,8 @@ export class FlightUpsertComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.form.invalid || this.isSaving) {
+    // pending = async validator još čeka odgovor servera (dugme je tada ionako onemogućeno)
+    if (this.form.invalid || this.form.pending || this.isSaving) {
       this.form.markAllAsTouched();
       return;
     }

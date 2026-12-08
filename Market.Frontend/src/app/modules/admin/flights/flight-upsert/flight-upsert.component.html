@@ -38,12 +38,20 @@
             class="uppercase"
             [errorStateMatcher]="airlinePrefixMatcher"
           />
-          <mat-hint>{{ 'FLIGHTS.FLIGHT_NUMBER_HINT' | translate }}</mat-hint>
+          @if (form.controls.flightNumber.pending) {
+            <mat-spinner matSuffix diameter="18" class="number-check-spinner"></mat-spinner>
+          }
+          <mat-hint>
+            {{ (form.controls.flightNumber.pending ? 'FLIGHTS.FLIGHT_NUMBER_CHECKING' : 'FLIGHTS.FLIGHT_NUMBER_HINT') | translate }}
+          </mat-hint>
           <mat-error>
             @if (form.controls.flightNumber.invalid) {
               <app-fit-field-error
                 [control]="form.controls.flightNumber"
-                [messages]="{ flightNumberFormat: 'FLIGHTS.FLIGHT_NUMBER_FORMAT' }"
+                [messages]="{
+                  flightNumberFormat: 'FLIGHTS.FLIGHT_NUMBER_FORMAT',
+                  flightNumberTaken: 'FLIGHTS.FLIGHT_NUMBER_TAKEN'
+                }"
               />
             } @else if (form.hasError('airlinePrefix')) {
               {{ 'FLIGHTS.AIRLINE_PREFIX' | translate: form.getError('airlinePrefix') }}
@@ -147,7 +155,7 @@
     color="primary"
     type="submit"
     form="flight-form"
-    [disabled]="isLoading || isSaving"
+    [disabled]="isLoading || isSaving || form.pending || form.controls.flightNumber.hasError('flightNumberTaken')"
   >
     @if (isSaving) {
       <mat-spinner diameter="18"></mat-spinner>

@@ -50,7 +50,7 @@
         <input matInput [formControl]="colorFilter" [placeholder]="'FOUND_BAGGAGE.COLOR_HINT' | translate" />
       </mat-form-field>
 
-      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field date-field">
         <mat-label>{{ 'FOUND_BAGGAGE.FOUND_DATE' | translate }}</mat-label>
         <input matInput [matDatepicker]="datePicker" [formControl]="dateFilter" />
         <mat-datepicker-toggle matIconSuffix [for]="datePicker"></mat-datepicker-toggle>

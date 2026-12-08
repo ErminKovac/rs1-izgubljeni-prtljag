@@ -131,4 +131,44 @@ public class FlightIntegrationTests
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Post_Flight_NumberTakenSameDay_ShouldReturnBadRequestOnField_AndCheckNumberSaysTaken()
+    {
+        var client = await _factory.GetAuthenticatedClientAsync(); // admin
+        var departure = new DateTime(2027, 6, 20, 9, 40, 0, DateTimeKind.Utc);
+        var flight = new
+        {
+            FlightNumber = "TK9077",
+            AirlineId = 1,
+            DepartureAirportId = 1,
+            ArrivalAirportId = 9,
+            DepartureTimeUtc = departure,
+            ArrivalTimeUtc = departure.AddHours(2)
+        };
+        Assert.Equal(HttpStatusCode.Created, (await client.PostAsJsonAsync("/Flights", flight)).StatusCode);
+
+        // what the form asks while typing
+        var time = Uri.EscapeDataString(departure.AddHours(6).ToString("O"));
+        var check = await client.GetFromJsonAsync<Dictionary<string, object>>($"/Flights/check-number?flightNumber=tk9077&departureTimeUtc={time}");
+        Assert.Equal("True", check!["isTaken"].ToString());
+
+        // saving anyway → 400 with an error on the flightNumber field
+        var again = await client.PostAsJsonAsync("/Flights", flight with { DepartureTimeUtc = departure.AddHours(6), ArrivalTimeUtc = departure.AddHours(8) });
+        Assert.Equal(HttpStatusCode.BadRequest, again.StatusCode);
+        Assert.Contains("flightNumber", await again.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task CheckNumber_NonAdmin_ShouldReturnForbidden()
+    {
+        var client = await _factory.GetAuthenticatedClientAsync(
+            CustomWebApplicationFactory<Program>.EmployeeEmail,
+            CustomWebApplicationFactory<Program>.EmployeePassword);
+        var time = Uri.EscapeDataString(new DateTime(2027, 6, 20, 9, 0, 0, DateTimeKind.Utc).ToString("O"));
+
+        var response = await client.GetAsync($"/Flights/check-number?flightNumber=TK1&departureTimeUtc={time}");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
 }
