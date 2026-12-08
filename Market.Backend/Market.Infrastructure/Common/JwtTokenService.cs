@@ -37,10 +37,15 @@ public sealed class JwtTokenService : IJwtTokenService
             new("is_admin",    user.IsAdmin.ToString().ToLowerInvariant()),
             new("is_manager",  user.IsManager.ToString().ToLowerInvariant()),
             new("is_employee", user.IsEmployee.ToString().ToLowerInvariant()),
+            new("is_courier",  user.IsCourier.ToString().ToLowerInvariant()),
             new("ver",         user.TokenVersion.ToString()),
             new(JwtRegisteredClaimNames.Iat, ToUnixTimeSeconds(nowInstant).ToString(), ClaimValueTypes.Integer64),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N"))
         };
+
+        // The airport of an employee (#5): e.g. found baggage is recorded at the employee's own airport.
+        if (user.AirportId is int airportId)
+            claims.Add(new Claim("airport_id", airportId.ToString()));
 
         // --- Signature ---
         var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Key));

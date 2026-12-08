@@ -11,4 +11,9 @@ public sealed class GetMeQueryDto
     public required bool IsAdmin { get; init; }
     public required bool IsManager { get; init; }
     public required bool IsEmployee { get; init; }
+    public required bool IsCourier { get; init; }
+
+    /// <summary>Airport of an employee, e.g. "SJJ – Međunarodni aerodrom Sarajevo"; null for other users.</summary>
+    public required int? AirportId { get; init; }
+    public required string? AirportName { get; init; }
 }

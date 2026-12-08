@@ -31,9 +31,9 @@ public static class DynamicDataSeeder
     /// </summary>
     private static async Task SeedUsersAsync(DatabaseContext context)
     {
-        if (await context.Users.AnyAsync())
-            return;
- 
+        // Each user is added only if its email does not exist yet, so a database seeded before issue #5
+        // also gets the new users (second employee, couriers).
+
         var hasher = new PasswordHasher<MarketUserEntity>();
  
         var admin = new MarketUserEntity
@@ -77,6 +77,7 @@ public static class DynamicDataSeeder
             IsAdmin = false,
             IsManager = false,
             IsEmployee = true,
+            AirportId = 1, // SJJ (StaticDataSeeder) – an employee always works at an airport (#5)
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow
         };
@@ -92,6 +93,7 @@ public static class DynamicDataSeeder
             IsAdmin = false,
             IsManager = false,
             IsEmployee = true,
+            AirportId = 1, // SJJ (StaticDataSeeder) – an employee always works at an airport (#5)
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow
         };
@@ -107,6 +109,7 @@ public static class DynamicDataSeeder
             IsAdmin = false,
             IsManager = false,
             IsEmployee = true,
+            AirportId = 1, // SJJ (StaticDataSeeder) – an employee always works at an airport (#5)
             IsEnabled = true,
             CreatedAtUtc = DateTime.UtcNow
         };
@@ -157,7 +160,46 @@ public static class DynamicDataSeeder
             CreatedAtUtc = DateTime.UtcNow.AddDays(-20)
         };
  
-        context.Users.AddRange(
+        // Issue #5: users for every role of the lost baggage system
+        var employeeTuzla = new MarketUserEntity
+        {
+            Firstname = "Emina",
+            Lastname = "Hodžić",
+            Email = "employee.tzl@market.local",
+            PasswordHash = hasher.HashPassword(null!, "Employee123!"),
+            City = "Tuzla",
+            IsEmployee = true,
+            AirportId = 2, // TZL
+            IsEnabled = true,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        var courier = new MarketUserEntity
+        {
+            Firstname = "Kenan",
+            Lastname = "Kurtović",
+            Email = "courier@market.local",
+            PasswordHash = hasher.HashPassword(null!, "Courier123!"),
+            City = "Sarajevo",
+            IsCourier = true,
+            IsEnabled = true,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        var courier2 = new MarketUserEntity
+        {
+            Firstname = "Lejla",
+            Lastname = "Begić",
+            Email = "courier2@market.local",
+            PasswordHash = hasher.HashPassword(null!, "Courier123!"),
+            City = "Tuzla",
+            IsCourier = true,
+            IsEnabled = true,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        MarketUserEntity[] users =
+        [
             admin,
             manager,
             employee,
@@ -165,11 +207,20 @@ public static class DynamicDataSeeder
             dummyForTests,
             customer1,
             customer2,
-            customer3
-        );
- 
+            customer3,
+            employeeTuzla,
+            courier,
+            courier2
+        ];
+
+        var existingEmails = await context.Users.IgnoreQueryFilters().Select(x => x.Email).ToListAsync();
+        var missing = users.Where(u => !existingEmails.Contains(u.Email)).ToList();
+        if (missing.Count == 0)
+            return;
+
+        context.Users.AddRange(missing);
         await context.SaveChangesAsync();
-        Console.WriteLine("✅ Dynamic seed: demo users added.");
+        Console.WriteLine($"✅ Dynamic seed: {missing.Count} demo users added.");
     }
  
     /// <summary>

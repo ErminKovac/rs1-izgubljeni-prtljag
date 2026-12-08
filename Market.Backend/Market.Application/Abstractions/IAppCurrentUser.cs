@@ -34,4 +34,14 @@ public interface IAppCurrentUser
     /// Indicates whether the user is a regular employee.
     /// </summary>
     bool IsEmployee { get; }
+
+    /// <summary>
+    /// Indicates whether the user is a courier (issue #5).
+    /// </summary>
+    bool IsCourier { get; }
+
+    /// <summary>
+    /// The airport where the employee works (claim "airport_id"); null for other users.
+    /// </summary>
+    int? AirportId { get; }
 }

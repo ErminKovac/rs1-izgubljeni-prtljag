@@ -455,6 +455,9 @@ namespace Market.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<int?>("AirportId")
+                        .HasColumnType("int");
+
                     b.Property<string>("City")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -476,6 +479,9 @@ namespace Market.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
                         .HasDefaultValue(false);
+
+                    b.Property<bool>("IsCourier")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -510,11 +516,18 @@ namespace Market.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AirportId");
+
                     b.HasIndex("Email")
                         .IsUnique()
                         .HasFilter("[IsDeleted] = 0");
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Users_EmployeeAirport", "([IsEmployee] = 1 AND [AirportId] IS NOT NULL) OR ([IsEmployee] = 0 AND [AirportId] IS NULL)");
+
+                            t.HasCheckConstraint("CK_Users_EmployeeOrCourier", "NOT ([IsEmployee] = 1 AND [IsCourier] = 1)");
+                        });
                 });
 
             modelBuilder.Entity("Market.Domain.Entities.Identity.PasswordResetTokenEntity", b =>
@@ -1004,6 +1017,16 @@ namespace Market.Infrastructure.Migrations
                     b.Navigation("ArrivalAirport");
 
                     b.Navigation("DepartureAirport");
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.Identity.MarketUserEntity", b =>
+                {
+                    b.HasOne("Market.Domain.Entities.Locations.AirportEntity", "Airport")
+                        .WithMany()
+                        .HasForeignKey("AirportId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Airport");
                 });
 
             modelBuilder.Entity("Market.Domain.Entities.Identity.PasswordResetTokenEntity", b =>

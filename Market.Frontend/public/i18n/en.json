@@ -163,6 +163,7 @@
       "AIRPORTS": "Airports",
       "OPERATIONS": "OPERATIONS",
       "AIRLINES": "Airlines",
+      "USERS": "Users",
       "FLIGHTS": "Flights",
       "FOUND_BAGGAGE": "Found baggage"
     }
@@ -264,6 +265,29 @@
       "CREATED": "Airline added.",
       "UPDATED": "Airline saved.",
       "DELETED": "Airline deleted."
+    },
+    "USERS": {
+      "TITLE": "Users and roles",
+      "SUBTITLE": "A new user is a passenger. Here the administrator makes them an airport employee (with an airport), a courier or an administrator.",
+      "SEARCH_HINT": "First name, last name or email",
+      "NAME": "Name",
+      "ME": "you",
+      "ROLE": "Role",
+      "ROLES_COLUMN": "Roles",
+      "AIRPORT": "Airport",
+      "EDIT_ROLES": "Edit roles",
+      "OWN_ROLES": "Your own roles are changed by another administrator",
+      "JOB": "Job",
+      "JOB_NONE": "None (passenger)",
+      "EMPLOYEE_AIRPORT": "Airport where they work",
+      "RELOGIN_NOTE": "New roles apply when the user logs in again; their current session ends.",
+      "ROLES_SAVED": "Roles saved.",
+      "ROLES": {
+        "PASSENGER": "Passenger",
+        "EMPLOYEE": "Airport employee",
+        "COURIER": "Courier",
+        "ADMIN": "Administrator"
+      }
     },
     "FLIGHTS": {
       "TITLE": "Flights",

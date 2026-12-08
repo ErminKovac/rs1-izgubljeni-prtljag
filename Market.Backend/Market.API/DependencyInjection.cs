@@ -115,6 +115,12 @@ public static class DependencyInjection
                 .RequireAuthenticatedUser()
                 .RequireAssertion(ctx =>
                     ctx.User.HasClaim("is_employee", "true") || ctx.User.HasClaim("is_admin", "true")));
+
+            // [Authorize(Policy = PolicyNames.Courier)] → courier OR administrator (#5)
+            o.AddPolicy(PolicyNames.Courier, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireAssertion(ctx =>
+                    ctx.User.HasClaim("is_courier", "true") || ctx.User.HasClaim("is_admin", "true")));
         });
 
         // Swagger with Bearer auth

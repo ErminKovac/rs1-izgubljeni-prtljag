@@ -21,7 +21,10 @@ public sealed class GetMeQueryHandler(IAppDbContext ctx, IAppCurrentUser current
                 City = x.City,
                 IsAdmin = x.IsAdmin,
                 IsManager = x.IsManager,
-                IsEmployee = x.IsEmployee
+                IsEmployee = x.IsEmployee,
+                IsCourier = x.IsCourier,
+                AirportId = x.AirportId,
+                AirportName = x.Airport != null ? x.Airport.IataCode + " – " + x.Airport.Name : null
             })
             .FirstOrDefaultAsync(ct);
 

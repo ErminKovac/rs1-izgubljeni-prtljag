@@ -16,6 +16,8 @@ import { FlightsComponent } from './flights/flights.component';
 import { FlightUpsertComponent } from './flights/flight-upsert/flight-upsert.component';
 import { AirlinesComponent } from './airlines/airlines.component';
 import { AirlineUpsertComponent } from './airlines/airline-upsert/airline-upsert.component';
+import { UsersComponent } from './users/users.component';
+import { UserRolesComponent } from './users/user-roles/user-roles.component';
 import { FoundBaggageComponent } from './found-baggage/found-baggage.component';
 import { FoundBaggageUpsertComponent } from './found-baggage/found-baggage-upsert/found-baggage-upsert.component';
 
@@ -41,6 +43,9 @@ import { FoundBaggageUpsertComponent } from './found-baggage/found-baggage-upser
     // PRONAĐENI PRTLJAG (issue #8)
     FoundBaggageComponent,
     FoundBaggageUpsertComponent,
+    // KORISNICI I ULOGE (issue #5)
+    UsersComponent,
+    UserRolesComponent,
   ],
   imports: [
     AdminRoutingModule,

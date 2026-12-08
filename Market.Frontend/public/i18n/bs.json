@@ -163,6 +163,7 @@
       "AIRPORTS": "Aerodromi",
       "OPERATIONS": "OPERATIVA",
       "AIRLINES": "Aviokompanije",
+      "USERS": "Korisnici",
       "FLIGHTS": "Letovi",
       "FOUND_BAGGAGE": "Pronađeni prtljag"
     }
@@ -264,6 +265,29 @@
       "CREATED": "Aviokompanija je dodana.",
       "UPDATED": "Aviokompanija je sačuvana.",
       "DELETED": "Aviokompanija je obrisana."
+    },
+    "USERS": {
+      "TITLE": "Korisnici i uloge",
+      "SUBTITLE": "Novi korisnik je putnik. Ovdje mu administrator dodjeljuje ulogu službenika (uz aerodrom), kurira ili administratora.",
+      "SEARCH_HINT": "Ime, prezime ili email",
+      "NAME": "Ime i prezime",
+      "ME": "vi",
+      "ROLE": "Uloga",
+      "ROLES_COLUMN": "Uloge",
+      "AIRPORT": "Aerodrom",
+      "EDIT_ROLES": "Uredi uloge",
+      "OWN_ROLES": "Vlastite uloge mijenja drugi administrator",
+      "JOB": "Posao",
+      "JOB_NONE": "Nema (putnik)",
+      "EMPLOYEE_AIRPORT": "Aerodrom na kojem radi",
+      "RELOGIN_NOTE": "Nove uloge važe kad se korisnik ponovo prijavi; trenutna prijava mu se poništava.",
+      "ROLES_SAVED": "Uloge su sačuvane.",
+      "ROLES": {
+        "PASSENGER": "Putnik",
+        "EMPLOYEE": "Službenik",
+        "COURIER": "Kurir",
+        "ADMIN": "Administrator"
+      }
     },
     "FLIGHTS": {
       "TITLE": "Letovi",

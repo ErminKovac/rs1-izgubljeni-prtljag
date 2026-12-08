@@ -100,6 +100,11 @@
         {{ 'ADMIN_PANEL.MENU.SYSTEM' | translate }}
       </div>
 
+      <a mat-list-item routerLink="/admin/users" routerLinkActive="active">
+        <mat-icon matListItemIcon>group</mat-icon>
+        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.USERS' | translate }}</span>
+      </a>
+
       <a mat-list-item routerLink="/admin/exchange-rates" routerLinkActive="active">
         <mat-icon matListItemIcon>currency_exchange</mat-icon>
         <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.EXCHANGE_RATES' | translate }}</span>

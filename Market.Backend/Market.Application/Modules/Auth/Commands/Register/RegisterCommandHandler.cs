@@ -29,6 +29,7 @@ public sealed class RegisterCommandHandler(
             IsAdmin = false,
             IsManager = false,
             IsEmployee = false,
+            IsCourier = false, // a new account is a passenger; roles are assigned by the administrator (#5)
             IsEnabled = true
         };
         user.PasswordHash = hasher.HashPassword(user, request.Password);
