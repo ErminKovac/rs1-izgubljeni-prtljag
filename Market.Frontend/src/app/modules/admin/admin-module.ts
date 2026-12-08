@@ -14,6 +14,8 @@ import { AirportsComponent } from './locations/airports/airports.component';
 import { AirportUpsertComponent } from './locations/airports/airport-upsert/airport-upsert.component';
 import { FlightsComponent } from './flights/flights.component';
 import { FlightUpsertComponent } from './flights/flight-upsert/flight-upsert.component';
+import { AirlinesComponent } from './airlines/airlines.component';
+import { AirlineUpsertComponent } from './airlines/airline-upsert/airline-upsert.component';
 import { FoundBaggageComponent } from './found-baggage/found-baggage.component';
 import { FoundBaggageUpsertComponent } from './found-baggage/found-baggage-upsert/found-baggage-upsert.component';
 
@@ -30,6 +32,9 @@ import { FoundBaggageUpsertComponent } from './found-baggage/found-baggage-upser
     CityUpsertComponent,
     AirportsComponent,
     AirportUpsertComponent,
+    // AVIOKOMPANIJE (issue #3)
+    AirlinesComponent,
+    AirlineUpsertComponent,
     // LETOVI (issue #4)
     FlightsComponent,
     FlightUpsertComponent,
