@@ -1,0 +1,138 @@
+<h2 mat-dialog-title>
+  {{ (isEditMode ? 'FOUND_BAGGAGE.EDIT_TITLE' : 'FOUND_BAGGAGE.CREATE_TITLE') | translate }}
+</h2>
+
+<mat-dialog-content>
+  @if (isLoading) {
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>{{ 'COMMON.LOADING' | translate }}</p>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" id="found-baggage-form" class="upsert-form">
+      @if (errorMessage) {
+        <div class="error-banner" role="alert">
+          <mat-icon>error</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <!-- GDJE i KADA -->
+      <div class="row three">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'FOUND_BAGGAGE.AIRPORT' | translate }}</mat-label>
+          <mat-select formControlName="airportId">
+            @for (a of airports; track a.id) {
+              <mat-option [value]="a.id">{{ a.iataCode }} – {{ a.cityName }}</mat-option>
+            }
+          </mat-select>
+          <mat-error><app-fit-field-error [control]="form.controls.airportId" /></mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'FOUND_BAGGAGE.FOUND_DATE' | translate }}</mat-label>
+          <input
+            matInput
+            [matDatepicker]="foundPicker"
+            [max]="today"
+            formControlName="foundDate"
+            [errorStateMatcher]="futureMatcher"
+          />
+          <mat-datepicker-toggle matIconSuffix [for]="foundPicker"></mat-datepicker-toggle>
+          <mat-datepicker #foundPicker></mat-datepicker>
+          <mat-error><app-fit-field-error [control]="form.controls.foundDate" /></mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'FOUND_BAGGAGE.FOUND_TIME' | translate }}</mat-label>
+          <input matInput type="time" formControlName="foundTime" [errorStateMatcher]="futureMatcher" />
+          <mat-error>
+            @if (form.controls.foundTime.invalid) {
+              <app-fit-field-error [control]="form.controls.foundTime" />
+            } @else if (form.hasError('inFuture')) {
+              {{ 'FOUND_BAGGAGE.IN_FUTURE' | translate }}
+            }
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
+        <mat-label>{{ 'FOUND_BAGGAGE.FLIGHT_OPTIONAL' | translate }}</mat-label>
+        <mat-select formControlName="flightId">
+          <mat-option [value]="null">{{ 'FOUND_BAGGAGE.FLIGHT_UNKNOWN' | translate }}</mat-option>
+          @for (f of flights; track f.id) {
+            <mat-option [value]="f.id">
+              {{ f.flightNumber }} · {{ f.departureAirportIataCode }} → {{ f.arrivalAirportIataCode }} ·
+              {{ f.departureTimeUtc | date: 'dd.MM. HH:mm' }}
+            </mat-option>
+          }
+        </mat-select>
+        <mat-hint>
+          {{ (isLoadingFlights ? 'COMMON.LOADING' : 'FOUND_BAGGAGE.FLIGHT_HINT') | translate }}
+        </mat-hint>
+      </mat-form-field>
+
+      <!-- ŠTA -->
+      <div class="row three">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'FOUND_BAGGAGE.TYPE' | translate }}</mat-label>
+          <mat-select formControlName="baggageType">
+            @for (t of baggageTypes; track t.value) {
+              <mat-option [value]="t.value">{{ t.labelKey | translate }}</mat-option>
+            }
+          </mat-select>
+          <mat-error><app-fit-field-error [control]="form.controls.baggageType" /></mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'FOUND_BAGGAGE.COLOR' | translate }}</mat-label>
+          <input matInput formControlName="color" [maxlength]="colorMaxLength" autocomplete="off" />
+          <mat-error><app-fit-field-error [control]="form.controls.color" /></mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'FOUND_BAGGAGE.TAG_NUMBER_OPTIONAL' | translate }}</mat-label>
+          <input matInput formControlName="tagNumber" maxlength="14" autocomplete="off" class="uppercase" />
+          <mat-hint>{{ 'FOUND_BAGGAGE.TAG_NUMBER_HINT' | translate }}</mat-hint>
+          <mat-error>
+            <app-fit-field-error
+              [control]="form.controls.tagNumber"
+              [messages]="{ tagNumberFormat: 'FOUND_BAGGAGE.TAG_NUMBER_FORMAT' }"
+            />
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
+        <mat-label>{{ 'COMMON.DESCRIPTION' | translate }}</mat-label>
+        <textarea
+          matInput
+          formControlName="description"
+          rows="4"
+          [maxlength]="descriptionMaxLength"
+          [placeholder]="'FOUND_BAGGAGE.DESCRIPTION_HINT' | translate"
+        ></textarea>
+        <mat-hint align="end">{{ form.controls.description.value.length }}/{{ descriptionMaxLength }}</mat-hint>
+        <mat-error><app-fit-field-error [control]="form.controls.description" /></mat-error>
+      </mat-form-field>
+    </form>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onCancel()" [disabled]="isSaving">
+    {{ 'COMMON.CANCEL' | translate }}
+  </button>
+  <button
+    mat-raised-button
+    color="primary"
+    type="submit"
+    form="found-baggage-form"
+    [disabled]="isLoading || isSaving"
+  >
+    @if (isSaving) {
+      <mat-spinner diameter="18"></mat-spinner>
+    }
+    {{ 'COMMON.SAVE' | translate }}
+  </button>
+</mat-dialog-actions>

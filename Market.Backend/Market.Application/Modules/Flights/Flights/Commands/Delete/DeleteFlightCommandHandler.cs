@@ -11,8 +11,12 @@ public sealed class DeleteFlightCommandHandler(IAppDbContext ctx)
         if (flight is null)
             throw new MarketNotFoundException($"Let (ID={request.Id}) nije pronađen.");
 
-        // Nothing references flights yet. When lost baggage reports (#7) and found baggage are added,
-        // this handler gets the same check as DeleteAirportCommandHandler (flight in use → 409).
+        // Soft delete is an UPDATE, so the FK (Restrict) does not run: the rule is checked here.
+        // Found baggage (#8) may point to the flight; lost baggage reports (#6) will add the same check.
+        if (await ctx.FoundBaggage.AnyAsync(b => b.FlightId == flight.Id, ct))
+            throw new MarketConflictException(
+                $"Let {flight.FlightNumber} se ne može obrisati jer je uz njega evidentiran pronađeni prtljag.");
+
         ctx.Flights.Remove(flight); // soft delete (see DatabaseContext.ApplyAuditAndSoftDelete)
         await ctx.SaveChangesAsync(ct);
 

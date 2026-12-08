@@ -18,6 +18,7 @@ import {
   ListAirportsRequest
 } from '../../../api-services/airports/airports-api.model';
 import { BaseListPagedComponent } from '../../../core/components/base-classes/base-list-paged-component';
+import { localDayToUtcRange } from '../../../core/forms/date-time';
 import { getErrorMessage } from '../../../core/interceptors/error-logging-interceptor.service';
 import { allItemsPaging } from '../../../core/models/paging/paging-utils';
 import { ToasterService } from '../../../core/services/toaster.service';
@@ -97,10 +98,9 @@ export class FlightsComponent
         // toISOString() pretvara lokalno vrijeme u UTC, pa server filtrira tačno korisnikov dan
         // (npr. 15.12. u Sarajevu = od 14.12. 23:00 UTC do 15.12. 23:00 UTC).
         if (date) {
-          const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-          const end = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
-          this.request.departureFromUtc = start.toISOString();
-          this.request.departureToUtc = end.toISOString();
+          const range = localDayToUtcRange(date);
+          this.request.departureFromUtc = range.from;
+          this.request.departureToUtc = range.to;
         } else {
           this.request.departureFromUtc = null;
           this.request.departureToUtc = null;

@@ -20,6 +20,11 @@ public sealed class DeleteAirportCommandHandler(IAppDbContext ctx)
             throw new MarketConflictException(
                 $"Aerodrom {airport.IataCode} se ne može obrisati jer ga koriste letovi. Prvo obrišite te letove.");
 
+        // Found baggage (#8) is recorded at an airport.
+        if (await ctx.FoundBaggage.AnyAsync(b => b.AirportId == airport.Id, ct))
+            throw new MarketConflictException(
+                $"Aerodrom {airport.IataCode} se ne može obrisati jer na njemu postoji evidentiran pronađeni prtljag.");
+
         ctx.Airports.Remove(airport);
         await ctx.SaveChangesAsync(ct);
 

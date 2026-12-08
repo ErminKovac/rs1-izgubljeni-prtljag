@@ -109,6 +109,12 @@ public static class DependencyInjection
             o.AddPolicy(PolicyNames.Admin, policy => policy
                 .RequireAuthenticatedUser()
                 .RequireClaim("is_admin", "true"));
+
+            // [Authorize(Policy = PolicyNames.Staff)] → airport employee OR administrator (one of the two claims)
+            o.AddPolicy(PolicyNames.Staff, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireAssertion(ctx =>
+                    ctx.User.HasClaim("is_employee", "true") || ctx.User.HasClaim("is_admin", "true")));
         });
 
         // Swagger with Bearer auth

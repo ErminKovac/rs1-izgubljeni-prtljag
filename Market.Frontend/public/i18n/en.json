@@ -162,7 +162,8 @@
       "CITIES": "Cities",
       "AIRPORTS": "Airports",
       "OPERATIONS": "OPERATIONS",
-      "FLIGHTS": "Flights"
+      "FLIGHTS": "Flights",
+      "FOUND_BAGGAGE": "Found baggage"
     }
   },
   "ADMIN_SETTINGS": {
@@ -270,6 +271,45 @@
       "UPDATED": "Flight saved.",
       "DELETED": "Flight deleted.",
       "DELETE_FAILED": "Cannot delete"
+    },
+    "FOUND_BAGGAGE": {
+      "TITLE": "Found baggage",
+      "SUBTITLE": "Baggage that airport staff found and recorded. It is later compared with passengers' reports.",
+      "NEW": "Record baggage",
+      "CREATE_TITLE": "Record found baggage",
+      "EDIT_TITLE": "Edit found baggage",
+      "SEARCH_HINT": "Tag or part of the description",
+      "AIRPORT": "Airport",
+      "TYPE": "Type",
+      "COLOR": "Colour",
+      "COLOR_HINT": "e.g. blue",
+      "FOUND_DATE": "Date found",
+      "FOUND_TIME": "Time found",
+      "FOUND_AT": "Found",
+      "FLIGHT": "Flight",
+      "FLIGHT_OPTIONAL": "Flight (if known)",
+      "FLIGHT_UNKNOWN": "Unknown",
+      "FLIGHT_HINT": "Flights from/to the selected airport in the 3 days before it was found",
+      "TAG_NUMBER": "Tag",
+      "TAG_NUMBER_OPTIONAL": "Tag (optional)",
+      "TAG_NUMBER_HINT": "e.g. TK123456",
+      "TAG_NUMBER_FORMAT": "The tag has 6-10 letters or digits, e.g. TK123456.",
+      "DESCRIPTION_HINT": "Brand, size, damage, stickers, contents...",
+      "IN_FUTURE": "The time found cannot be in the future.",
+      "RECORDED_BY": "Recorded by",
+      "NO_DATA": "No found baggage matches the selected filters",
+      "CREATED": "Found baggage recorded.",
+      "UPDATED": "Found baggage saved.",
+      "DELETED": "Found baggage deleted.",
+      "DELETE_FAILED": "Cannot delete"
+    },
+    "BAGGAGE_TYPES": {
+      "SUITCASE": "Suitcase",
+      "BACKPACK": "Backpack",
+      "BAG": "Bag",
+      "SPORTS_EQUIPMENT": "Sports equipment",
+      "STROLLER": "Stroller",
+      "OTHER": "Other"
     },
   "COMMON": {
     "YES": "Yes",

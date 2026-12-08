@@ -1,0 +1,20 @@
+// Isti izgled kao dijalozi šifarnika (locations/location-upsert.scss) + polja u tri kolone.
+@use '../../locations/location-upsert';
+
+.upsert-form {
+  gap: 12px;
+}
+
+.row.three {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.uppercase {
+  text-transform: uppercase;
+}
