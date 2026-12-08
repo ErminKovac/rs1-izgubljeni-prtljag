@@ -55,6 +55,16 @@
 
     <!-- NAVIGATION MENU -->
     <mat-nav-list>
+      <!-- OPERATIONS SECTION (letovi) -->
+      <div class="nav-section-title">
+        {{ 'ADMIN_PANEL.MENU.OPERATIONS' | translate }}
+      </div>
+
+      <a mat-list-item routerLink="/admin/flights" routerLinkActive="active">
+        <mat-icon matListItemIcon>flight</mat-icon>
+        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.FLIGHTS' | translate }}</span>
+      </a>
+
       <!-- LOCATIONS SECTION (šifarnici) -->
       <div class="nav-section-title">
         {{ 'ADMIN_PANEL.MENU.LOCATIONS' | translate }}

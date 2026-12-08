@@ -1,4 +1,5 @@
 ﻿using Market.Domain.Entities.Finance;
+using Market.Domain.Entities.Flights;
 using Market.Domain.Entities.Locations;
 
 
@@ -17,6 +18,9 @@ public interface IAppDbContext
     DbSet<CountryEntity> Countries { get; }
     DbSet<CityEntity> Cities { get; }
     DbSet<AirportEntity> Airports { get; }
+
+    DbSet<AirlineEntity> Airlines { get; }
+    DbSet<FlightEntity> Flights { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

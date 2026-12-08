@@ -11,8 +11,15 @@ public sealed class DeleteAirportCommandHandler(IAppDbContext ctx)
         if (airport is null)
             throw new MarketNotFoundException($"Aerodrom (ID={request.Id}) nije pronađen.");
 
-        // Nothing references airports yet. When flights (#4) and airport employees (#5) are added,
-        // this handler gets the same check as DeleteCityCommandHandler (airport in use → 409).
+        // Same rule as for cities: soft delete is an UPDATE, so the FK (Restrict) does not run.
+        // Flights (#4) use the airport as departure or arrival; airport employees (#5) will add a second check.
+        var hasFlights = await ctx.Flights
+            .AnyAsync(f => f.DepartureAirportId == airport.Id || f.ArrivalAirportId == airport.Id, ct);
+
+        if (hasFlights)
+            throw new MarketConflictException(
+                $"Aerodrom {airport.IataCode} se ne može obrisati jer ga koriste letovi. Prvo obrišite te letove.");
+
         ctx.Airports.Remove(airport);
         await ctx.SaveChangesAsync(ct);
 

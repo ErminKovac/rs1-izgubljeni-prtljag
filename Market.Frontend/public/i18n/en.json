@@ -160,7 +160,9 @@
       "LOCATIONS": "LOCATIONS",
       "COUNTRIES": "Countries",
       "CITIES": "Cities",
-      "AIRPORTS": "Airports"
+      "AIRPORTS": "Airports",
+      "OPERATIONS": "OPERATIONS",
+      "FLIGHTS": "Flights"
     }
   },
   "ADMIN_SETTINGS": {
@@ -236,6 +238,39 @@
       "DELETED": "The airport has been deleted."
     }
   },
+    "FLIGHTS": {
+      "TITLE": "Flights",
+      "SUBTITLE": "Flight schedule. In a baggage report the passenger picks the flight they took.",
+      "NEW": "New flight",
+      "CREATE_TITLE": "New flight",
+      "EDIT_TITLE": "Edit flight",
+      "FLIGHT_NUMBER": "Flight number",
+      "SEARCH_HINT": "e.g. TK1022",
+      "FLIGHT_NUMBER_HINT": "e.g. TK1022",
+      "FLIGHT_NUMBER_FORMAT": "The flight number needs the airline code (2 characters) and 1-4 digits, e.g. TK1022.",
+      "AIRLINE_PREFIX": "The flight number must start with the code of the selected airline ({{code}}).",
+      "AIRLINE": "Airline",
+      "AIRPORT": "Airport",
+      "AIRPORT_FILTER_HINT": "Departure or arrival",
+      "ROUTE": "Route",
+      "DEPARTURE": "Departure",
+      "ARRIVAL": "Arrival",
+      "DEPARTURE_AIRPORT": "Departure airport",
+      "ARRIVAL_AIRPORT": "Arrival airport",
+      "DEPARTURE_DATE": "Departure date",
+      "DEPARTURE_TIME": "Departure time",
+      "ARRIVAL_DATE": "Arrival date",
+      "ARRIVAL_TIME": "Arrival time",
+      "SAME_AIRPORTS": "The arrival airport must be different from the departure airport.",
+      "ARRIVAL_BEFORE_DEPARTURE": "The arrival must be after the departure.",
+      "TOO_LONG": "A flight cannot last longer than {{hours}} hours.",
+      "LOCAL_TIME_NOTE": "Times are entered and shown in your local time; the server stores them in UTC.",
+      "NO_DATA": "No flights match the selected filters",
+      "CREATED": "Flight added.",
+      "UPDATED": "Flight saved.",
+      "DELETED": "Flight deleted.",
+      "DELETE_FAILED": "Cannot delete"
+    },
   "COMMON": {
     "YES": "Yes",
     "NO": "No",

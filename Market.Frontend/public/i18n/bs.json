@@ -160,7 +160,9 @@
       "LOCATIONS": "ŠIFARNICI",
       "COUNTRIES": "Države",
       "CITIES": "Gradovi",
-      "AIRPORTS": "Aerodromi"
+      "AIRPORTS": "Aerodromi",
+      "OPERATIONS": "OPERATIVA",
+      "FLIGHTS": "Letovi"
     }
   },
   "ADMIN_SETTINGS": {
@@ -236,6 +238,39 @@
       "DELETED": "Aerodrom je obrisan."
     }
   },
+    "FLIGHTS": {
+      "TITLE": "Letovi",
+      "SUBTITLE": "Raspored letova. Putnik u prijavi prtljaga bira let kojim je putovao.",
+      "NEW": "Novi let",
+      "CREATE_TITLE": "Novi let",
+      "EDIT_TITLE": "Uredi let",
+      "FLIGHT_NUMBER": "Broj leta",
+      "SEARCH_HINT": "npr. TK1022",
+      "FLIGHT_NUMBER_HINT": "npr. TK1022",
+      "FLIGHT_NUMBER_FORMAT": "Broj leta mora imati oznaku aviokompanije (2 znaka) i 1-4 cifre, npr. TK1022.",
+      "AIRLINE_PREFIX": "Broj leta mora počinjati oznakom odabrane aviokompanije ({{code}}).",
+      "AIRLINE": "Aviokompanija",
+      "AIRPORT": "Aerodrom",
+      "AIRPORT_FILTER_HINT": "Polazak ili dolazak",
+      "ROUTE": "Ruta",
+      "DEPARTURE": "Polazak",
+      "ARRIVAL": "Dolazak",
+      "DEPARTURE_AIRPORT": "Polazni aerodrom",
+      "ARRIVAL_AIRPORT": "Dolazni aerodrom",
+      "DEPARTURE_DATE": "Datum polaska",
+      "DEPARTURE_TIME": "Vrijeme polaska",
+      "ARRIVAL_DATE": "Datum dolaska",
+      "ARRIVAL_TIME": "Vrijeme dolaska",
+      "SAME_AIRPORTS": "Dolazni aerodrom mora biti različit od polaznog.",
+      "ARRIVAL_BEFORE_DEPARTURE": "Dolazak mora biti nakon polaska.",
+      "TOO_LONG": "Let ne može trajati duže od {{hours}} sata.",
+      "LOCAL_TIME_NOTE": "Vremena se unose i prikazuju u vašem lokalnom vremenu; server ih čuva u UTC.",
+      "NO_DATA": "Nema letova za odabrane filtere",
+      "CREATED": "Let je dodan.",
+      "UPDATED": "Let je sačuvan.",
+      "DELETED": "Let je obrisan.",
+      "DELETE_FAILED": "Brisanje nije moguće"
+    },
   "COMMON": {
     "YES": "Da",
     "NO": "Ne",

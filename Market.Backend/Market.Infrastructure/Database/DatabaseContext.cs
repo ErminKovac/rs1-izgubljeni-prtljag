@@ -1,5 +1,6 @@
 ﻿using Market.Application.Abstractions;
 using Market.Domain.Entities.Finance;
+using Market.Domain.Entities.Flights;
 using Market.Domain.Entities.Locations;
 
 namespace Market.Infrastructure.Database;
@@ -16,6 +17,9 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<CountryEntity> Countries => Set<CountryEntity>();
     public DbSet<CityEntity> Cities => Set<CityEntity>();
     public DbSet<AirportEntity> Airports => Set<AirportEntity>();
+
+    public DbSet<AirlineEntity> Airlines => Set<AirlineEntity>();
+    public DbSet<FlightEntity> Flights => Set<FlightEntity>();
 
     private readonly TimeProvider _clock;
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)

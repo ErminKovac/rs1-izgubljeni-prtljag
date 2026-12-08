@@ -1,0 +1,19 @@
+// Isti izgled kao liste šifarnika (locations/location-list.scss) + kolona "Ruta".
+@use '../locations/location-list';
+
+.table-toolbar {
+  align-items: center;
+}
+
+.clear-button {
+  height: 56px;
+}
+
+.route-arrow {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+  margin: 0 6px;
+  color: #546e7a;
+}

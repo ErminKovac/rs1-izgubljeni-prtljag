@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Market.Domain.Entities.Finance;
+using Market.Domain.Entities.Flights;
 using Market.Domain.Entities.Identity;
  
 namespace Market.Infrastructure.Database.Seeders;
@@ -19,6 +20,7 @@ public static class DynamicDataSeeder
  
         await SeedUsersAsync(context);
         await SeedExchangeRatesAsync(context);
+        await SeedFlightsAsync(context);
     }
  
     /// <summary>
@@ -226,5 +228,58 @@ public static class DynamicDataSeeder
  
         Console.WriteLine($"✅ Dynamic seed: {rates.Count} approximate exchange rates added.");
     }
+
+    /// <summary>
+    /// Demo flights (issue #4) between the seeded airports, from 3 days ago to 4 days ahead,
+    /// so the flight list, its filters and paging have data right after the first start.
+    /// Times depend on today's date, so they are not reference data and do not go into the migration.
+    /// Airline and airport ids are the fixed ids from StaticDataSeeder.
+    /// </summary>
+    private static async Task SeedFlightsAsync(DatabaseContext context)
+    {
+        if (await context.Flights.AnyAsync())
+            return;
+
+        // (flight number, airline id, from airport id, to airport id, departure hour UTC, duration in minutes)
+        // airports: 1 SJJ, 2 TZL, 3 OMO, 4 BNX, 5 ZAG, 6 BEG, 7 VIE, 8 FRA, 9 IST
+        // airlines: 1 TK, 2 OS, 3 LH, 4 OU, 5 JU, 6 W6, 7 PC
+        (string Number, int AirlineId, int FromId, int ToId, int Hour, int Minutes)[] schedule =
+        [
+            ("TK1022", 1, 1, 9, 9, 120),
+            ("TK1021", 1, 9, 1, 6, 115),
+            ("OS738", 2, 1, 7, 12, 85),
+            ("OS737", 2, 7, 1, 10, 80),
+            ("LH1446", 3, 1, 8, 15, 125),
+            ("OU349", 4, 5, 1, 7, 55),
+            ("JU112", 5, 6, 1, 13, 50),
+            ("W64321", 6, 2, 8, 16, 120),
+            ("PC1062", 7, 1, 9, 18, 125)
+        ];
+
+        var today = DateTime.UtcNow.Date;
+        var flights = new List<FlightEntity>();
+
+        for (var dayOffset = -3; dayOffset <= 4; dayOffset++)
+        {
+            foreach (var f in schedule)
+            {
+                var departure = today.AddDays(dayOffset).AddHours(f.Hour);
+                flights.Add(new FlightEntity
+                {
+                    FlightNumber = f.Number,
+                    AirlineId = f.AirlineId,
+                    DepartureAirportId = f.FromId,
+                    ArrivalAirportId = f.ToId,
+                    DepartureTimeUtc = departure,
+                    ArrivalTimeUtc = departure.AddMinutes(f.Minutes),
+                    CreatedAtUtc = DateTime.UtcNow
+                });
+            }
+        }
+
+        context.Flights.AddRange(flights);
+        await context.SaveChangesAsync();
+
+        Console.WriteLine($"✅ Dynamic seed: {flights.Count} demo flights added.");
+    }
 }
- 

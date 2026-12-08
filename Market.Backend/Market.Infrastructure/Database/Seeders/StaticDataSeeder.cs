@@ -1,4 +1,5 @@
 ﻿using Market.Domain.Entities.Finance;
+using Market.Domain.Entities.Flights;
 using Market.Domain.Entities.Locations;
 
 namespace Market.Infrastructure.Database.Seeders;
@@ -17,6 +18,7 @@ public static class StaticDataSeeder
     {
         SeedCurrencies(modelBuilder);
         SeedLocations(modelBuilder);
+        SeedAirlines(modelBuilder);
     }
 
     /// <summary>
@@ -84,5 +86,24 @@ public static class StaticDataSeeder
             new AirportEntity { Id = 7, IataCode = "VIE", Name = "Aerodrom Beč-Schwechat", CityId = 7, CreatedAtUtc = SeedDateUtc },
             new AirportEntity { Id = 8, IataCode = "FRA", Name = "Aerodrom Frankfurt", CityId = 8, CreatedAtUtc = SeedDateUtc },
             new AirportEntity { Id = 9, IataCode = "IST", Name = "Aerodrom Istanbul", CityId = 9, CreatedAtUtc = SeedDateUtc });
+    }
+
+    /// <summary>
+    /// Airlines that fly to and from the seeded airports (issue #4 needs them for flights;
+    /// the admin pages for airlines are issue #3). Codes are the real IATA designators.
+    /// MaxCompensationAmount is a demo value in KM, close to the Montreal Convention limit for lost
+    /// checked baggage (1.519 SDR, about 3.600 KM); SearchPeriodDays = 21 is the usual period after which
+    /// delayed baggage is treated as lost.
+    /// </summary>
+    private static void SeedAirlines(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<AirlineEntity>().HasData(
+            new AirlineEntity { Id = 1, IataCode = "TK", Name = "Turkish Airlines", MaxCompensationAmount = 3600m, SearchPeriodDays = 21, CreatedAtUtc = SeedDateUtc },
+            new AirlineEntity { Id = 2, IataCode = "OS", Name = "Austrian Airlines", MaxCompensationAmount = 3600m, SearchPeriodDays = 21, CreatedAtUtc = SeedDateUtc },
+            new AirlineEntity { Id = 3, IataCode = "LH", Name = "Lufthansa", MaxCompensationAmount = 3600m, SearchPeriodDays = 21, CreatedAtUtc = SeedDateUtc },
+            new AirlineEntity { Id = 4, IataCode = "OU", Name = "Croatia Airlines", MaxCompensationAmount = 3600m, SearchPeriodDays = 21, CreatedAtUtc = SeedDateUtc },
+            new AirlineEntity { Id = 5, IataCode = "JU", Name = "Air Serbia", MaxCompensationAmount = 3600m, SearchPeriodDays = 21, CreatedAtUtc = SeedDateUtc },
+            new AirlineEntity { Id = 6, IataCode = "W6", Name = "Wizz Air", MaxCompensationAmount = 3000m, SearchPeriodDays = 21, CreatedAtUtc = SeedDateUtc },
+            new AirlineEntity { Id = 7, IataCode = "PC", Name = "Pegasus Airlines", MaxCompensationAmount = 3000m, SearchPeriodDays = 21, CreatedAtUtc = SeedDateUtc });
     }
 }

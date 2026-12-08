@@ -1,0 +1,143 @@
+<div class="container">
+  <!-- Header -->
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>flight</mat-icon></div>
+      <div>
+        <h1>{{ 'FLIGHTS.TITLE' | translate }}</h1>
+        <p class="subtitle">{{ 'FLIGHTS.SUBTITLE' | translate }}</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button mat-raised-button color="primary" type="button" (click)="onCreate()">
+        <mat-icon>add</mat-icon>
+        {{ 'FLIGHTS.NEW' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <section class="table-card">
+    <!-- Filteri (šalju se na backend, vidi ListFlightsQuery) -->
+    <div class="table-toolbar">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+        <mat-label>{{ 'FLIGHTS.FLIGHT_NUMBER' | translate }}</mat-label>
+        <input matInput [formControl]="searchControl" [placeholder]="'FLIGHTS.SEARCH_HINT' | translate" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
+        <mat-label>{{ 'FLIGHTS.AIRLINE' | translate }}</mat-label>
+        <mat-select [formControl]="airlineFilter">
+          <mat-option [value]="null">{{ 'COMMON.ALL' | translate }}</mat-option>
+          @for (a of airlines; track a.id) {
+            <mat-option [value]="a.id">{{ a.iataCode }} – {{ a.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
+        <mat-label>{{ 'FLIGHTS.AIRPORT' | translate }}</mat-label>
+        <mat-select [formControl]="airportFilter">
+          <mat-option [value]="null">{{ 'COMMON.ALL' | translate }}</mat-option>
+          @for (a of airports; track a.id) {
+            <mat-option [value]="a.id">{{ a.iataCode }} – {{ a.cityName }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>{{ 'FLIGHTS.AIRPORT_FILTER_HINT' | translate }}</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
+        <mat-label>{{ 'FLIGHTS.DEPARTURE_DATE' | translate }}</mat-label>
+        <input matInput [matDatepicker]="datePicker" [formControl]="dateFilter" />
+        <mat-datepicker-toggle matIconSuffix [for]="datePicker"></mat-datepicker-toggle>
+        <mat-datepicker #datePicker></mat-datepicker>
+      </mat-form-field>
+
+      @if (hasFilters) {
+        <button mat-stroked-button type="button" class="clear-button" (click)="clearFilters()">
+          <mat-icon>filter_alt_off</mat-icon>
+          {{ 'COMMON.CLEAR' | translate }}
+        </button>
+      }
+    </div>
+
+    @if (errorMessage) {
+      <div class="state">
+        <p>{{ errorMessage }}</p>
+        <button mat-stroked-button color="primary" type="button" (click)="loadPagedData()">
+          <mat-icon>refresh</mat-icon>
+          {{ 'COMMON.RETRY' | translate }}
+        </button>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="items" [class.loading]="isLoading">
+        <ng-container matColumnDef="flightNumber">
+          <th mat-header-cell *matHeaderCellDef>{{ 'FLIGHTS.FLIGHT_NUMBER' | translate }}</th>
+          <td mat-cell *matCellDef="let f" class="code">{{ f.flightNumber }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="airline">
+          <th mat-header-cell *matHeaderCellDef>{{ 'FLIGHTS.AIRLINE' | translate }}</th>
+          <td mat-cell *matCellDef="let f">{{ f.airlineName }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="route">
+          <th mat-header-cell *matHeaderCellDef>{{ 'FLIGHTS.ROUTE' | translate }}</th>
+          <td mat-cell *matCellDef="let f">
+            <span class="code" [matTooltip]="f.departureAirportName">{{ f.departureAirportIataCode }}</span>
+            <span class="muted"> {{ f.departureCityName }}</span>
+            <mat-icon class="route-arrow">arrow_forward</mat-icon>
+            <span class="code" [matTooltip]="f.arrivalAirportName">{{ f.arrivalAirportIataCode }}</span>
+            <span class="muted"> {{ f.arrivalCityName }}</span>
+          </td>
+        </ng-container>
+
+        <!-- DatePipe bez zone = lokalno vrijeme korisnika (server šalje UTC sa "Z") -->
+        <ng-container matColumnDef="departure">
+          <th mat-header-cell *matHeaderCellDef>{{ 'FLIGHTS.DEPARTURE' | translate }}</th>
+          <td mat-cell *matCellDef="let f">{{ f.departureTimeUtc | date: 'dd.MM.yyyy. HH:mm' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="arrival">
+          <th mat-header-cell *matHeaderCellDef>{{ 'FLIGHTS.ARRIVAL' | translate }}</th>
+          <td mat-cell *matCellDef="let f">{{ f.arrivalTimeUtc | date: 'dd.MM.yyyy. HH:mm' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>{{ 'COMMON.ACTIONS' | translate }}</th>
+          <td mat-cell *matCellDef="let f">
+            <button
+              mat-icon-button
+              color="primary"
+              type="button"
+              (click)="onEdit(f)"
+              [matTooltip]="'COMMON.EDIT' | translate"
+            >
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              color="warn"
+              type="button"
+              (click)="onDelete(f)"
+              [matTooltip]="'COMMON.DELETE' | translate"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">
+            {{ (isLoading ? 'COMMON.LOADING' : 'FLIGHTS.NO_DATA') | translate }}
+          </td>
+        </tr>
+      </table>
+
+      <app-fit-paginator-bar [vm]="this" />
+    }
+  </section>
+</div>
