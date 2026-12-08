@@ -1,6 +1,7 @@
 using Market.Application.Modules.Flights.Flights.Commands.Create;
 using Market.Application.Modules.Flights.Flights.Commands.Delete;
 using Market.Application.Modules.Flights.Flights.Commands.Update;
+using Market.Application.Modules.Flights.Flights.Queries.CheckNumber;
 using Market.Application.Modules.Flights.Flights.Queries.GetById;
 using Market.Application.Modules.Flights.Flights.Queries.List;
 using Market.Shared.Constants;
@@ -46,6 +47,17 @@ public class FlightsController(ISender sender) : ControllerBase
     public async Task<GetFlightByIdQueryDto> GetById(int id, CancellationToken ct)
     {
         return await sender.Send(new GetFlightByIdQuery { Id = id }, ct); // NotFoundException -> 404
+    }
+
+    /// <summary>
+    /// Issue #27: GET /Flights/check-number?flightNumber=TK1022&amp;departureTimeUtc=...&amp;excludeFlightId=5
+    /// The flight form calls it while the admin types (Angular async validator).
+    /// </summary>
+    [HttpGet("check-number")]
+    [Authorize(Policy = PolicyNames.Admin)]
+    public async Task<CheckFlightNumberQueryDto> CheckNumber([FromQuery] CheckFlightNumberQuery query, CancellationToken ct)
+    {
+        return await sender.Send(query, ct);
     }
 
     [HttpGet]

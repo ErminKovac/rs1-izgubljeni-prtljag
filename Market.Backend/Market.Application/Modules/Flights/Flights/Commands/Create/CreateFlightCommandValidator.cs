@@ -1,11 +1,12 @@
+using Market.Application.Modules.Flights.Flights.Common;
+
 namespace Market.Application.Modules.Flights.Flights.Commands.Create;
 
 public sealed class CreateFlightCommandValidator : AbstractValidator<CreateFlightCommand>
 {
-    public CreateFlightCommandValidator()
+    public CreateFlightCommandValidator(IAppDbContext ctx)
     {
-        // Only the request itself is checked here (no database access, see ValidationBehavior).
-        // Whether the airline and airports exist, the airline code prefix and duplicates are checked by the handler.
+        // Whether the airline and airports exist and the airline code prefix are checked by the handler (404/409).
         RuleFor(x => FlightEntity.NormalizeFlightNumber(x.FlightNumber))
             .Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage("Broj leta je obavezan.")
@@ -35,5 +36,18 @@ public sealed class CreateFlightCommandValidator : AbstractValidator<CreateFligh
             .GreaterThan(x => x.DepartureTimeUtc).WithMessage("Vrijeme dolaska mora biti nakon vremena polaska.")
             .Must((cmd, arrival) => arrival - cmd.DepartureTimeUtc <= TimeSpan.FromHours(FlightEntity.Constraints.MaxDurationHours))
                 .WithMessage($"Let ne može trajati duže od {FlightEntity.Constraints.MaxDurationHours} sata.");
+
+        // Issue #27: the same flight number must not fly twice on the same day. Unlike the rules above, this one reads
+        // the database (an exception to the rule in ValidationBehavior): the error belongs to one field, so it is
+        // returned as a 400 field error on FlightNumber and the form shows it under that field.
+        // The form checks the same thing while the user types (GET /Flights/check-number).
+        RuleFor(x => FlightEntity.NormalizeFlightNumber(x.FlightNumber))
+            .MustAsync(async (cmd, number, ct) =>
+                !FlightRules.CanCheckNumber(number, cmd.DepartureTimeUtc) // format/time errors are reported above
+                || !await FlightRules.IsFlightNumberTakenAsync(ctx, number, cmd.DepartureTimeUtc, null, ct))
+                .WithMessage(cmd => FlightRules.FlightNumberTakenMessage(
+                    FlightEntity.NormalizeFlightNumber(cmd.FlightNumber), cmd.DepartureTimeUtc))
+                .WithErrorCode("flight.numberTaken")
+            .OverridePropertyName(nameof(CreateFlightCommand.FlightNumber));
     }
 }

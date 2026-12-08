@@ -5,6 +5,8 @@ import { environment } from '../../../environments/environment';
 import { buildHttpParams } from '../../core/models/build-http-params';
 import { CreatedResponse } from '../../core/models/created-response';
 import {
+  CheckFlightNumberQueryDto,
+  CheckFlightNumberRequest,
   GetFlightByIdQueryDto,
   ListFlightsRequest,
   ListFlightsResponse,
@@ -30,6 +32,13 @@ export class FlightsApiService {
   /** GET /Flights/{id} */
   getById(id: number): Observable<GetFlightByIdQueryDto> {
     return this.http.get<GetFlightByIdQueryDto>(`${this.baseUrl}/${id}`);
+  }
+
+  /** GET /Flights/check-number (Admin) – da li broj leta tog dana već postoji (async validator, issue #27) */
+  checkNumber(request: CheckFlightNumberRequest): Observable<CheckFlightNumberQueryDto> {
+    return this.http.get<CheckFlightNumberQueryDto>(`${this.baseUrl}/check-number`, {
+      params: buildHttpParams(request)
+    });
   }
 
   /** POST /Flights (Admin) → 201 { id } */

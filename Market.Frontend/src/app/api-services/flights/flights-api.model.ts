@@ -67,3 +67,27 @@ export interface UpsertFlightCommand {
   /** ISO, UTC – mora biti nakon polaska */
   arrivalTimeUtc: string;
 }
+
+// === ASYNC VALIDATOR (issue #27) ===
+
+/**
+ * Query parameters for GET /Flights/check-number (Admin)
+ * Corresponds to: CheckFlightNumberQuery.cs
+ */
+export interface CheckFlightNumberRequest {
+  /** kako je korisnik upisao; server ga normalizuje ("tk 1022" → "TK1022") */
+  flightNumber: string;
+  /** ISO, UTC – bitan je samo dan (UTC) */
+  departureTimeUtc: string;
+  /** let koji se uređuje, da ne bude "duplikat samog sebe" */
+  excludeFlightId?: number | null;
+}
+
+/**
+ * Response for GET /Flights/check-number
+ * Corresponds to: CheckFlightNumberQueryDto.cs
+ */
+export interface CheckFlightNumberQueryDto {
+  flightNumber: string;
+  isTaken: boolean;
+}

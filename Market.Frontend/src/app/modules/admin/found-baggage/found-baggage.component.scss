@@ -9,6 +9,11 @@
   width: 180px;
 }
 
+// labela "Datum pronalaska" + ikona kalendara ne stanu u 180px (labela je išla ispod ikone)
+.date-field {
+  width: 220px;
+}
+
 .clear-button {
   height: 56px;
 }
