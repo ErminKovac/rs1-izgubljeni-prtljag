@@ -1,0 +1,11 @@
+// Isti izgled kao dijalozi šifarnika (locations/location-upsert.scss).
+@use '../../locations/location-upsert';
+
+// polja imaju duže pomoćne tekstove (subscriptSizing="dynamic"), pa im treba više razmaka
+.upsert-form {
+  gap: 16px;
+}
+
+.uppercase {
+  text-transform: uppercase;
+}

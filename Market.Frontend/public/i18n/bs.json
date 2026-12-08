@@ -162,6 +162,7 @@
       "CITIES": "Gradovi",
       "AIRPORTS": "Aerodromi",
       "OPERATIONS": "OPERATIVA",
+      "AIRLINES": "Aviokompanije",
       "FLIGHTS": "Letovi",
       "FOUND_BAGGAGE": "Pronađeni prtljag"
     }
@@ -239,6 +240,31 @@
       "DELETED": "Aerodrom je obrisan."
     }
   },
+    "AIRLINES": {
+      "TITLE": "Aviokompanije",
+      "SUBTITLE": "Šifarnik aviokompanija. Aviokompanija koja ima letove ne može se obrisati.",
+      "NEW": "Nova aviokompanija",
+      "SEARCH_HINT": "Naziv ili IATA oznaka",
+      "IATA_CODE": "IATA oznaka",
+      "IATA_CODE_HINT": "Dva znaka, npr. TK ili W6. Svi brojevi letova počinju ovom oznakom.",
+      "IATA_CODE_LOCKED": "Oznaka se ne može mijenjati jer aviokompanija ima letove ({{count}}).",
+      "IATA_CODE_FORMAT": "IATA oznaka ima tačno 2 znaka (slova ili cifre), npr. TK ili W6.",
+      "MAX_COMPENSATION": "Maksimalna odšteta",
+      "MAX_COMPENSATION_HINT": "Najveći iznos koji aviokompanija isplaćuje za jedan izgubljeni prtljag",
+      "SEARCH_PERIOD": "Rok potrage",
+      "SEARCH_PERIOD_HINT": "Nakon ovoliko dana nepronađeni prtljag se proglašava izgubljenim (obično 21)",
+      "DAYS": "{{days}} dana",
+      "DAYS_SUFFIX": "dana",
+      "FLIGHTS": "Letovi",
+      "FLIGHTS_COUNT": "Broj letova",
+      "WITH_FLIGHTS": "Ima letove",
+      "WITHOUT_FLIGHTS": "Bez letova",
+      "CREATE_TITLE": "Nova aviokompanija",
+      "EDIT_TITLE": "Uredi aviokompaniju",
+      "CREATED": "Aviokompanija je dodana.",
+      "UPDATED": "Aviokompanija je sačuvana.",
+      "DELETED": "Aviokompanija je obrisana."
+    },
     "FLIGHTS": {
       "TITLE": "Letovi",
       "SUBTITLE": "Raspored letova. Putnik u prijavi prtljaga bira let kojim je putovao.",

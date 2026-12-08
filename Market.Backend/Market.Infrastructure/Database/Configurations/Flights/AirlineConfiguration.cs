@@ -6,8 +6,15 @@ public sealed class AirlineConfiguration : IEntityTypeConfiguration<AirlineEntit
 {
     public void Configure(EntityTypeBuilder<AirlineEntity> builder)
     {
+        // Check constraints: the last guard in the database, the same limits as the validators (issue #3).
         builder
-            .ToTable("Airlines");
+            .ToTable("Airlines", t =>
+            {
+                t.HasCheckConstraint("CK_Airlines_MaxCompensationAmount",
+                    $"[MaxCompensationAmount] > 0 AND [MaxCompensationAmount] <= {AirlineEntity.Constraints.MaxCompensationAmountLimit}");
+                t.HasCheckConstraint("CK_Airlines_SearchPeriodDays",
+                    $"[SearchPeriodDays] BETWEEN {AirlineEntity.Constraints.SearchPeriodDaysMin} AND {AirlineEntity.Constraints.SearchPeriodDaysMax}");
+            });
 
         builder
             .Property(x => x.IataCode)

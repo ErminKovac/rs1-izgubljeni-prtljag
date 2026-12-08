@@ -1,0 +1,112 @@
+<div class="container">
+  <!-- Header -->
+  <div class="header-card">
+    <div class="title-section">
+      <div class="title-icon"><mat-icon>airlines</mat-icon></div>
+      <div>
+        <h1>{{ 'AIRLINES.TITLE' | translate }}</h1>
+        <p class="subtitle">{{ 'AIRLINES.SUBTITLE' | translate }}</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button mat-raised-button color="primary" type="button" (click)="onCreate()">
+        <mat-icon>add</mat-icon>
+        {{ 'AIRLINES.NEW' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <section class="table-card">
+    <!-- Filteri (šalju se na backend, vidi ListAirlinesQuery) -->
+    <div class="table-toolbar">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+        <mat-label>{{ 'COMMON.SEARCH' | translate }}</mat-label>
+        <input matInput [formControl]="searchControl" [placeholder]="'AIRLINES.SEARCH_HINT' | translate" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
+        <mat-label>{{ 'AIRLINES.FLIGHTS' | translate }}</mat-label>
+        <mat-select [formControl]="hasFlightsFilter">
+          <mat-option [value]="null">{{ 'COMMON.ALL' | translate }}</mat-option>
+          <mat-option [value]="true">{{ 'AIRLINES.WITH_FLIGHTS' | translate }}</mat-option>
+          <mat-option [value]="false">{{ 'AIRLINES.WITHOUT_FLIGHTS' | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (errorMessage) {
+      <div class="state">
+        <p>{{ errorMessage }}</p>
+        <button mat-stroked-button color="primary" type="button" (click)="loadPagedData()">
+          <mat-icon>refresh</mat-icon>
+          {{ 'COMMON.RETRY' | translate }}
+        </button>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="items" [class.loading]="isLoading">
+        <ng-container matColumnDef="iataCode">
+          <th mat-header-cell *matHeaderCellDef>{{ 'AIRLINES.IATA_CODE' | translate }}</th>
+          <td mat-cell *matCellDef="let airline" class="code">{{ airline.iataCode }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>{{ 'COMMON.NAME' | translate }}</th>
+          <td mat-cell *matCellDef="let airline">{{ airline.name }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="maxCompensation">
+          <th mat-header-cell *matHeaderCellDef>{{ 'AIRLINES.MAX_COMPENSATION' | translate }}</th>
+          <td mat-cell *matCellDef="let airline">{{ airline.maxCompensationAmount | number: '1.2-2' }} KM</td>
+        </ng-container>
+
+        <ng-container matColumnDef="searchPeriod">
+          <th mat-header-cell *matHeaderCellDef>{{ 'AIRLINES.SEARCH_PERIOD' | translate }}</th>
+          <td mat-cell *matCellDef="let airline">
+            {{ 'AIRLINES.DAYS' | translate: { days: airline.searchPeriodDays } }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="flights">
+          <th mat-header-cell *matHeaderCellDef>{{ 'AIRLINES.FLIGHTS_COUNT' | translate }}</th>
+          <td mat-cell *matCellDef="let airline">{{ airline.flightsCount }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>{{ 'COMMON.ACTIONS' | translate }}</th>
+          <td mat-cell *matCellDef="let airline">
+            <button
+              mat-icon-button
+              color="primary"
+              type="button"
+              (click)="onEdit(airline)"
+              [matTooltip]="'COMMON.EDIT' | translate"
+            >
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              color="warn"
+              type="button"
+              (click)="onDelete(airline)"
+              [matTooltip]="'COMMON.DELETE' | translate"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">
+            {{ (isLoading ? 'COMMON.LOADING' : 'LOCATIONS.NO_DATA') | translate }}
+          </td>
+        </tr>
+      </table>
+
+      <app-fit-paginator-bar [vm]="this" />
+    }
+  </section>
+</div>

@@ -306,7 +306,12 @@ namespace Market.Infrastructure.Migrations
                         .IsUnique()
                         .HasFilter("[IsDeleted] = 0");
 
-                    b.ToTable("Airlines", (string)null);
+                    b.ToTable("Airlines", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Airlines_MaxCompensationAmount", "[MaxCompensationAmount] > 0 AND [MaxCompensationAmount] <= 100000");
+
+                            t.HasCheckConstraint("CK_Airlines_SearchPeriodDays", "[SearchPeriodDays] BETWEEN 1 AND 90");
+                        });
 
                     b.HasData(
                         new

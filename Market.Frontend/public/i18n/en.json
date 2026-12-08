@@ -162,6 +162,7 @@
       "CITIES": "Cities",
       "AIRPORTS": "Airports",
       "OPERATIONS": "OPERATIONS",
+      "AIRLINES": "Airlines",
       "FLIGHTS": "Flights",
       "FOUND_BAGGAGE": "Found baggage"
     }
@@ -239,6 +240,31 @@
       "DELETED": "The airport has been deleted."
     }
   },
+    "AIRLINES": {
+      "TITLE": "Airlines",
+      "SUBTITLE": "Airline reference data. An airline that has flights cannot be deleted.",
+      "NEW": "New airline",
+      "SEARCH_HINT": "Name or IATA code",
+      "IATA_CODE": "IATA code",
+      "IATA_CODE_HINT": "Two characters, e.g. TK or W6. All flight numbers start with this code.",
+      "IATA_CODE_LOCKED": "The code cannot be changed because the airline has flights ({{count}}).",
+      "IATA_CODE_FORMAT": "The IATA code has exactly 2 characters (letters or digits), e.g. TK or W6.",
+      "MAX_COMPENSATION": "Maximum compensation",
+      "MAX_COMPENSATION_HINT": "The highest amount the airline pays for one lost bag",
+      "SEARCH_PERIOD": "Search period",
+      "SEARCH_PERIOD_HINT": "After this many days baggage that was not found is declared lost (usually 21)",
+      "DAYS": "{{days}} days",
+      "DAYS_SUFFIX": "days",
+      "FLIGHTS": "Flights",
+      "FLIGHTS_COUNT": "Flights",
+      "WITH_FLIGHTS": "With flights",
+      "WITHOUT_FLIGHTS": "Without flights",
+      "CREATE_TITLE": "New airline",
+      "EDIT_TITLE": "Edit airline",
+      "CREATED": "Airline added.",
+      "UPDATED": "Airline saved.",
+      "DELETED": "Airline deleted."
+    },
     "FLIGHTS": {
       "TITLE": "Flights",
       "SUBTITLE": "Flight schedule. In a baggage report the passenger picks the flight they took.",

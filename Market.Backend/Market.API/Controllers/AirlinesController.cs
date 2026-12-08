@@ -1,15 +1,53 @@
+using Market.Application.Modules.Flights.Airlines.Commands.Create;
+using Market.Application.Modules.Flights.Airlines.Commands.Delete;
+using Market.Application.Modules.Flights.Airlines.Commands.Update;
+using Market.Application.Modules.Flights.Airlines.Queries.GetById;
 using Market.Application.Modules.Flights.Airlines.Queries.List;
+using Market.Shared.Constants;
 
 namespace Market.API.Controllers;
 
 /// <summary>
-/// Airlines (reference data). For now only the list, used by the flight pages (issue #4);
-/// create/update/delete for the administrator come with issue #3.
+/// Airlines (reference data, issue #3). Every logged-in user can read them (the flight pages use the list),
+/// only the administrator can change them.
 /// </summary>
 [ApiController]
 [Route("[controller]")]
 public class AirlinesController(ISender sender) : ControllerBase
 {
+    [HttpPost]
+    [Authorize(Policy = PolicyNames.Admin)]
+    public async Task<ActionResult<int>> Create(CreateAirlineCommand command, CancellationToken ct)
+    {
+        int id = await sender.Send(command, ct);
+
+        return CreatedAtAction(nameof(GetById), new { id }, new { id });
+    }
+
+    [HttpPut("{id:int}")]
+    [Authorize(Policy = PolicyNames.Admin)]
+    public async Task Update(int id, UpdateAirlineCommand command, CancellationToken ct)
+    {
+        // ID from the route takes precedence
+        command.Id = id;
+        await sender.Send(command, ct);
+        // no return -> 204 No Content
+    }
+
+    [HttpDelete("{id:int}")]
+    [Authorize(Policy = PolicyNames.Admin)]
+    public async Task Delete(int id, CancellationToken ct)
+    {
+        await sender.Send(new DeleteAirlineCommand { Id = id }, ct);
+        // no return -> 204 No Content
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<GetAirlineByIdQueryDto> GetById(int id, CancellationToken ct)
+    {
+        return await sender.Send(new GetAirlineByIdQuery { Id = id }, ct); // NotFoundException -> 404
+    }
+
     [HttpGet]
     public async Task<PageResult<ListAirlinesQueryDto>> List([FromQuery] ListAirlinesQuery query, CancellationToken ct)
     {

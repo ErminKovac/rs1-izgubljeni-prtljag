@@ -8,6 +8,7 @@ import {ExchangeRatesComponent} from './finance/exchange-rates/exchange-rates.co
 import {CountriesComponent} from './locations/countries/countries.component';
 import {CitiesComponent} from './locations/cities/cities.component';
 import {AirportsComponent} from './locations/airports/airports.component';
+import {AirlinesComponent} from './airlines/airlines.component';
 import {FlightsComponent} from './flights/flights.component';
 import {FoundBaggageComponent} from './found-baggage/found-baggage.component';
 
@@ -28,6 +29,10 @@ const routes: Routes = [
       {
         path: 'airports',
         component: AirportsComponent,
+      },
+      {
+        path: 'airlines',
+        component: AirlinesComponent,
       },
 
       // LETOVI
