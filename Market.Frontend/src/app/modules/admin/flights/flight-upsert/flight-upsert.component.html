@@ -1,0 +1,157 @@
+<h2 mat-dialog-title>
+  {{ (isEditMode ? 'FLIGHTS.EDIT_TITLE' : 'FLIGHTS.CREATE_TITLE') | translate }}
+</h2>
+
+<mat-dialog-content>
+  @if (isLoading) {
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>{{ 'COMMON.LOADING' | translate }}</p>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" id="flight-form" class="upsert-form">
+      @if (errorMessage) {
+        <div class="error-banner" role="alert">
+          <mat-icon>error</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      <div class="row">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'FLIGHTS.AIRLINE' | translate }}</mat-label>
+          <mat-select formControlName="airlineId">
+            @for (a of airlines; track a.id) {
+              <mat-option [value]="a.id">{{ a.iataCode }} – {{ a.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error><app-fit-field-error [control]="form.controls.airlineId" /></mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'FLIGHTS.FLIGHT_NUMBER' | translate }}</mat-label>
+          <input
+            matInput
+            formControlName="flightNumber"
+            maxlength="9"
+            autocomplete="off"
+            class="uppercase"
+            [errorStateMatcher]="airlinePrefixMatcher"
+          />
+          <mat-hint>{{ 'FLIGHTS.FLIGHT_NUMBER_HINT' | translate }}</mat-hint>
+          <mat-error>
+            @if (form.controls.flightNumber.invalid) {
+              <app-fit-field-error
+                [control]="form.controls.flightNumber"
+                [messages]="{ flightNumberFormat: 'FLIGHTS.FLIGHT_NUMBER_FORMAT' }"
+              />
+            } @else if (form.hasError('airlinePrefix')) {
+              {{ 'FLIGHTS.AIRLINE_PREFIX' | translate: form.getError('airlinePrefix') }}
+            }
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="row">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'FLIGHTS.DEPARTURE_AIRPORT' | translate }}</mat-label>
+          <mat-select formControlName="departureAirportId">
+            @for (a of airports; track a.id) {
+              <mat-option [value]="a.id">{{ a.iataCode }} – {{ a.cityName }}</mat-option>
+            }
+          </mat-select>
+          <mat-error><app-fit-field-error [control]="form.controls.departureAirportId" /></mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'FLIGHTS.ARRIVAL_AIRPORT' | translate }}</mat-label>
+          <mat-select formControlName="arrivalAirportId" [errorStateMatcher]="sameAirportsMatcher">
+            @for (a of airports; track a.id) {
+              <mat-option [value]="a.id">{{ a.iataCode }} – {{ a.cityName }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>
+            @if (form.controls.arrivalAirportId.invalid) {
+              <app-fit-field-error [control]="form.controls.arrivalAirportId" />
+            } @else if (form.hasError('sameAirports')) {
+              {{ 'FLIGHTS.SAME_AIRPORTS' | translate }}
+            }
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="row">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'FLIGHTS.DEPARTURE_DATE' | translate }}</mat-label>
+          <input matInput [matDatepicker]="departurePicker" formControlName="departureDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="departurePicker"></mat-datepicker-toggle>
+          <mat-datepicker #departurePicker></mat-datepicker>
+          <mat-error><app-fit-field-error [control]="form.controls.departureDate" /></mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'FLIGHTS.DEPARTURE_TIME' | translate }}</mat-label>
+          <input matInput type="time" formControlName="departureTime" />
+          <mat-error><app-fit-field-error [control]="form.controls.departureTime" /></mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="row">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'FLIGHTS.ARRIVAL_DATE' | translate }}</mat-label>
+          <input
+            matInput
+            [matDatepicker]="arrivalPicker"
+            formControlName="arrivalDate"
+            [errorStateMatcher]="arrivalTimeMatcher"
+          />
+          <mat-datepicker-toggle matIconSuffix [for]="arrivalPicker"></mat-datepicker-toggle>
+          <mat-datepicker #arrivalPicker></mat-datepicker>
+          <mat-error><app-fit-field-error [control]="form.controls.arrivalDate" /></mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'FLIGHTS.ARRIVAL_TIME' | translate }}</mat-label>
+          <input
+            matInput
+            type="time"
+            formControlName="arrivalTime"
+            [errorStateMatcher]="arrivalTimeMatcher"
+          />
+          <mat-error>
+            @if (form.controls.arrivalTime.invalid) {
+              <app-fit-field-error [control]="form.controls.arrivalTime" />
+            } @else if (form.hasError('arrivalBeforeDeparture')) {
+              {{ 'FLIGHTS.ARRIVAL_BEFORE_DEPARTURE' | translate }}
+            } @else if (form.hasError('tooLong')) {
+              {{ 'FLIGHTS.TOO_LONG' | translate: { hours: maxDurationHours } }}
+            }
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <p class="time-note">
+        <mat-icon>schedule</mat-icon>
+        {{ 'FLIGHTS.LOCAL_TIME_NOTE' | translate }}
+      </p>
+    </form>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="onCancel()" [disabled]="isSaving">
+    {{ 'COMMON.CANCEL' | translate }}
+  </button>
+  <button
+    mat-raised-button
+    color="primary"
+    type="submit"
+    form="flight-form"
+    [disabled]="isLoading || isSaving"
+  >
+    @if (isSaving) {
+      <mat-spinner diameter="18"></mat-spinner>
+    }
+    {{ 'COMMON.SAVE' | translate }}
+  </button>
+</mat-dialog-actions>

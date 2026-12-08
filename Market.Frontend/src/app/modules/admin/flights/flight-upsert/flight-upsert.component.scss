@@ -1,0 +1,37 @@
+// Isti izgled kao dijalozi šifarnika (locations/location-upsert.scss) + polja u dvije kolone.
+@use '../../locations/location-upsert';
+@use '../../admin-page';
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.uppercase {
+  text-transform: uppercase;
+}
+
+.time-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: admin-page.$text-secondary;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+// subscriptSizing="dynamic": duža poruka greške pomjeri red ispod umjesto da ga prekrije
+.upsert-form {
+  gap: 12px;
+}

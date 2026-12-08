@@ -12,6 +12,8 @@ import { CitiesComponent } from './locations/cities/cities.component';
 import { CityUpsertComponent } from './locations/cities/city-upsert/city-upsert.component';
 import { AirportsComponent } from './locations/airports/airports.component';
 import { AirportUpsertComponent } from './locations/airports/airport-upsert/airport-upsert.component';
+import { FlightsComponent } from './flights/flights.component';
+import { FlightUpsertComponent } from './flights/flight-upsert/flight-upsert.component';
 
 
 @NgModule({
@@ -26,6 +28,9 @@ import { AirportUpsertComponent } from './locations/airports/airport-upsert/airp
     CityUpsertComponent,
     AirportsComponent,
     AirportUpsertComponent,
+    // LETOVI (issue #4)
+    FlightsComponent,
+    FlightUpsertComponent,
   ],
   imports: [
     AdminRoutingModule,
