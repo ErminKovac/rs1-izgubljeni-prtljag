@@ -31,4 +31,10 @@ public sealed class AppCurrentUser(IHttpContextAccessor httpContextAccessor)
 
     public bool IsEmployee =>
         _user?.FindFirstValue("is_employee")?.Equals("true", StringComparison.OrdinalIgnoreCase) ?? false;
+
+    public bool IsCourier =>
+        _user?.FindFirstValue("is_courier")?.Equals("true", StringComparison.OrdinalIgnoreCase) ?? false;
+
+    public int? AirportId =>
+        int.TryParse(_user?.FindFirstValue("airport_id"), out var id) ? id : null;
 }

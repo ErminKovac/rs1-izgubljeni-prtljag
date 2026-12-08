@@ -11,6 +11,7 @@ import {AirportsComponent} from './locations/airports/airports.component';
 import {AirlinesComponent} from './airlines/airlines.component';
 import {FlightsComponent} from './flights/flights.component';
 import {FoundBaggageComponent} from './found-baggage/found-baggage.component';
+import {UsersComponent} from './users/users.component';
 
 const routes: Routes = [
   {
@@ -44,6 +45,12 @@ const routes: Routes = [
       {
         path: 'found-baggage',
         component: FoundBaggageComponent,
+      },
+
+      // KORISNICI I ULOGE (#5)
+      {
+        path: 'users',
+        component: UsersComponent,
       },
 
       // FINANCE

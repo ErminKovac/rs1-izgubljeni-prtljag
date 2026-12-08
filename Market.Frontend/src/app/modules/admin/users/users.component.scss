@@ -1,0 +1,40 @@
+// Isti izgled kao liste šifarnika (locations/location-list.scss).
+@use '../locations/location-list';
+
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.role {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  background: #eceff1;
+  color: #455a64;
+
+  &.admin {
+    background: #ede7f6;
+    color: #5e35b1;
+  }
+
+  &.employee {
+    background: #e3f2fd;
+    color: #1565c0;
+  }
+
+  &.courier {
+    background: #fff3e0;
+    color: #e65100;
+  }
+}
+
+.me {
+  font-size: 12px;
+  color: #78909c;
+  margin-left: 4px;
+}

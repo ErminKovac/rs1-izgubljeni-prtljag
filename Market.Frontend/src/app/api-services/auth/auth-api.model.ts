@@ -119,6 +119,11 @@ export interface GetMeQueryDto {
   isAdmin: boolean;
   isManager: boolean;
   isEmployee: boolean;
+  isCourier: boolean;
+  /** aerodrom službenika; null za ostale */
+  airportId: number | null;
+  /** npr. "SJJ – Međunarodni aerodrom Sarajevo" */
+  airportName: string | null;
 }
 
 /**

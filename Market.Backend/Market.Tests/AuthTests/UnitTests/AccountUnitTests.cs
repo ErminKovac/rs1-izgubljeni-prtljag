@@ -130,5 +130,7 @@ public class AccountUnitTests
         public bool IsAdmin => false;
         public bool IsManager => false;
         public bool IsEmployee => false;
+        public bool IsCourier => false;
+        public int? AirportId => null;
     }
 }

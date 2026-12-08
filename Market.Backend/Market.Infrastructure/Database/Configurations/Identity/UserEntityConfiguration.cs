@@ -4,7 +4,15 @@ public sealed class UserEntityConfiguration : IEntityTypeConfiguration<MarketUse
 {
     public void Configure(EntityTypeBuilder<MarketUserEntity> b)
     {
-        b.ToTable("Users");
+        // Issue #5: an employee always has an airport, and only an employee has one.
+        // Employee and courier are two different jobs, so one user cannot have both roles.
+        b.ToTable("Users", t =>
+        {
+            t.HasCheckConstraint("CK_Users_EmployeeAirport",
+                "([IsEmployee] = 1 AND [AirportId] IS NOT NULL) OR ([IsEmployee] = 0 AND [AirportId] IS NULL)");
+            t.HasCheckConstraint("CK_Users_EmployeeOrCourier",
+                "NOT ([IsEmployee] = 1 AND [IsCourier] = 1)");
+        });
 
         b.HasKey(x => x.Id);
 
@@ -49,6 +57,12 @@ public sealed class UserEntityConfiguration : IEntityTypeConfiguration<MarketUse
 
         b.Property(x => x.TokenVersion)
             .HasDefaultValue(0);
+
+        // An airport with employees cannot be deleted (checked in DeleteAirportCommandHandler; soft delete is an UPDATE).
+        b.HasOne(x => x.Airport)
+            .WithMany()
+            .HasForeignKey(x => x.AirportId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         // Navigation
         b.HasMany(x => x.RefreshTokens)

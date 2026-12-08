@@ -28,6 +28,8 @@ public class FoundBaggageUnitTests
         public bool IsAdmin => false;
         public bool IsManager => false;
         public bool IsEmployee => true;
+        public bool IsCourier => false;
+        public int? AirportId => 1;
     }
 
     private sealed record Data(DatabaseContext Context, MarketUserEntity Employee, AirportEntity Sjj, AirportEntity Ist, AirportEntity Vie, FlightEntity SjjIst);

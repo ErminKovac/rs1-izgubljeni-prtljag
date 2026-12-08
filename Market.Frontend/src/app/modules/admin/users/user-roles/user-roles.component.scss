@@ -1,0 +1,44 @@
+// Isti izgled kao dijalozi šifarnika (locations/location-upsert.scss).
+@use '../../locations/location-upsert';
+
+.upsert-form {
+  gap: 12px;
+}
+
+.user {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+
+  span {
+    color: #607d8b;
+    font-size: 13px;
+  }
+}
+
+.group-label {
+  font-size: 13px;
+  color: #607d8b;
+  margin-top: 4px;
+}
+
+.jobs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  color: #607d8b;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}

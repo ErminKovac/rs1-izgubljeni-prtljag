@@ -13,8 +13,12 @@ public static class PolicyNames
 
     /// <summary>
     /// Airport staff: users with <c>is_employee = "true"</c> (airport employee) or <c>is_admin = "true"</c>.
-    /// Used for work such as recording found baggage (#8). The full roles (passenger, airport employee,
-    /// courier) come with issue #5.
+    /// Used for work such as recording found baggage (#8).
     /// </summary>
     public const string Staff = "Staff";
+
+    /// <summary>
+    /// Couriers (<c>is_courier = "true"</c>) or administrators: baggage delivery (#13). Issue #5.
+    /// </summary>
+    public const string Courier = "Courier";
 }

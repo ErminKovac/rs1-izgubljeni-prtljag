@@ -54,6 +54,7 @@ export class AuthFacadeService {
   isAdmin = computed(() => this._currentUser()?.isAdmin ?? false);
   isManager = computed(() => this._currentUser()?.isManager ?? false);
   isEmployee = computed(() => this._currentUser()?.isEmployee ?? false);
+  isCourier = computed(() => this._currentUser()?.isCourier ?? false);
 
   /** Istek access tokena (ms od epohe), iz JWT "exp" claima. */
   private accessTokenExpiresAtMs: number | null = null;
@@ -220,6 +221,8 @@ export class AuthFacadeService {
         isAdmin: payload.is_admin === 'true',
         isManager: payload.is_manager === 'true',
         isEmployee: payload.is_employee === 'true',
+        isCourier: payload.is_courier === 'true',
+        airportId: payload.airport_id ? Number(payload.airport_id) : null,
         tokenVersion: Number(payload.ver),
       };
 
