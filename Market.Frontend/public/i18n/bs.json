@@ -162,7 +162,8 @@
       "CITIES": "Gradovi",
       "AIRPORTS": "Aerodromi",
       "OPERATIONS": "OPERATIVA",
-      "FLIGHTS": "Letovi"
+      "FLIGHTS": "Letovi",
+      "FOUND_BAGGAGE": "Pronađeni prtljag"
     }
   },
   "ADMIN_SETTINGS": {
@@ -270,6 +271,45 @@
       "UPDATED": "Let je sačuvan.",
       "DELETED": "Let je obrisan.",
       "DELETE_FAILED": "Brisanje nije moguće"
+    },
+    "FOUND_BAGGAGE": {
+      "TITLE": "Pronađeni prtljag",
+      "SUBTITLE": "Prtljag koji je osoblje aerodroma pronašlo i evidentiralo. Kasnije se poredi s prijavama putnika.",
+      "NEW": "Evidentiraj prtljag",
+      "CREATE_TITLE": "Evidentiraj pronađeni prtljag",
+      "EDIT_TITLE": "Uredi pronađeni prtljag",
+      "SEARCH_HINT": "Oznaka ili dio opisa",
+      "AIRPORT": "Aerodrom",
+      "TYPE": "Vrsta",
+      "COLOR": "Boja",
+      "COLOR_HINT": "npr. plava",
+      "FOUND_DATE": "Datum pronalaska",
+      "FOUND_TIME": "Vrijeme pronalaska",
+      "FOUND_AT": "Pronađen",
+      "FLIGHT": "Let",
+      "FLIGHT_OPTIONAL": "Let (ako je poznat)",
+      "FLIGHT_UNKNOWN": "Nepoznat",
+      "FLIGHT_HINT": "Letovi sa/na odabrani aerodrom u 3 dana prije pronalaska",
+      "TAG_NUMBER": "Oznaka",
+      "TAG_NUMBER_OPTIONAL": "Oznaka (opciono)",
+      "TAG_NUMBER_HINT": "npr. TK123456",
+      "TAG_NUMBER_FORMAT": "Oznaka ima 6-10 slova ili cifara, npr. TK123456.",
+      "DESCRIPTION_HINT": "Marka, veličina, oštećenja, naljepnice, sadržaj...",
+      "IN_FUTURE": "Vrijeme pronalaska ne može biti u budućnosti.",
+      "RECORDED_BY": "Evidentirao",
+      "NO_DATA": "Nema pronađenog prtljaga za odabrane filtere",
+      "CREATED": "Pronađeni prtljag je evidentiran.",
+      "UPDATED": "Pronađeni prtljag je sačuvan.",
+      "DELETED": "Pronađeni prtljag je obrisan.",
+      "DELETE_FAILED": "Brisanje nije moguće"
+    },
+    "BAGGAGE_TYPES": {
+      "SUITCASE": "Kofer",
+      "BACKPACK": "Ranac",
+      "BAG": "Torba",
+      "SPORTS_EQUIPMENT": "Sportska oprema",
+      "STROLLER": "Dječija kolica",
+      "OTHER": "Ostalo"
     },
   "COMMON": {
     "YES": "Da",

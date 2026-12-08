@@ -14,6 +14,8 @@ import { AirportsComponent } from './locations/airports/airports.component';
 import { AirportUpsertComponent } from './locations/airports/airport-upsert/airport-upsert.component';
 import { FlightsComponent } from './flights/flights.component';
 import { FlightUpsertComponent } from './flights/flight-upsert/flight-upsert.component';
+import { FoundBaggageComponent } from './found-baggage/found-baggage.component';
+import { FoundBaggageUpsertComponent } from './found-baggage/found-baggage-upsert/found-baggage-upsert.component';
 
 
 @NgModule({
@@ -31,6 +33,9 @@ import { FlightUpsertComponent } from './flights/flight-upsert/flight-upsert.com
     // LETOVI (issue #4)
     FlightsComponent,
     FlightUpsertComponent,
+    // PRONAĐENI PRTLJAG (issue #8)
+    FoundBaggageComponent,
+    FoundBaggageUpsertComponent,
   ],
   imports: [
     AdminRoutingModule,

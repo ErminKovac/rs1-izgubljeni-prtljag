@@ -1,4 +1,5 @@
 ﻿using Market.Application.Abstractions;
+using Market.Domain.Entities.Baggage;
 using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Flights;
 using Market.Domain.Entities.Locations;
@@ -20,6 +21,8 @@ public partial class DatabaseContext : DbContext, IAppDbContext
 
     public DbSet<AirlineEntity> Airlines => Set<AirlineEntity>();
     public DbSet<FlightEntity> Flights => Set<FlightEntity>();
+
+    public DbSet<FoundBaggageEntity> FoundBaggage => Set<FoundBaggageEntity>();
 
     private readonly TimeProvider _clock;
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)

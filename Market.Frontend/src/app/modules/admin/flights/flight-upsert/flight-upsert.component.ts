@@ -15,6 +15,7 @@ import {
   ListAirportsQueryDto,
   ListAirportsRequest
 } from '../../../../api-services/airports/airports-api.model';
+import { combineDateAndTime, toDateOnly, toTimeString } from '../../../../core/forms/date-time';
 import { applyServerErrors } from '../../../../core/forms/server-errors';
 import { CrossFieldErrorStateMatcher } from '../../../../core/forms/validators';
 import { getErrorMessage } from '../../../../core/interceptors/error-logging-interceptor.service';
@@ -44,25 +45,6 @@ const MAX_DURATION_HOURS = 24;
 /** "tk 1022" → "TK1022" (isto kao FlightEntity.NormalizeFlightNumber) */
 export function normalizeFlightNumber(value: string | null | undefined): string {
   return (value ?? '').replace(/\s+/g, '').toUpperCase();
-}
-
-/** datum (lokalna ponoć) + "HH:mm" → Date u lokalnom vremenu; null ako nešto fali */
-export function combineDateAndTime(date: Date | null, time: string): Date | null {
-  const match = /^(\d{1,2}):(\d{2})$/.exec(time ?? '');
-  if (!date || !match) {
-    return null;
-  }
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), +match[1], +match[2]);
-}
-
-/** Date → "HH:mm" za <input type="time"> */
-function toTimeString(date: Date): string {
-  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
-}
-
-/** Date → kalendarski dan (lokalna ponoć) za datepicker */
-function toDateOnly(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
 /**

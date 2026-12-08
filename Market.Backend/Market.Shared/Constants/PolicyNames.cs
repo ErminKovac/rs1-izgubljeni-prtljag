@@ -10,4 +10,11 @@ public static class PolicyNames
     /// Only users whose access token contains the claim <c>is_admin = "true"</c>.
     /// </summary>
     public const string Admin = "Admin";
+
+    /// <summary>
+    /// Airport staff: users with <c>is_employee = "true"</c> (airport employee) or <c>is_admin = "true"</c>.
+    /// Used for work such as recording found baggage (#8). The full roles (passenger, airport employee,
+    /// courier) come with issue #5.
+    /// </summary>
+    public const string Staff = "Staff";
 }

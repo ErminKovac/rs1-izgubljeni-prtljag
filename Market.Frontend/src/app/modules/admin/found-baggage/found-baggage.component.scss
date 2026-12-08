@@ -1,0 +1,24 @@
+// Isti izgled kao liste šifarnika (locations/location-list.scss).
+@use '../locations/location-list';
+
+.table-toolbar {
+  align-items: center;
+}
+
+.filter-field {
+  width: 180px;
+}
+
+.clear-button {
+  height: 56px;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+// dug opis se lomi u više redova; cijeli tekst je i u tooltipu
+.description {
+  min-width: 220px;
+  max-width: 360px;
+}

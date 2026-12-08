@@ -9,6 +9,7 @@ import {CountriesComponent} from './locations/countries/countries.component';
 import {CitiesComponent} from './locations/cities/cities.component';
 import {AirportsComponent} from './locations/airports/airports.component';
 import {FlightsComponent} from './flights/flights.component';
+import {FoundBaggageComponent} from './found-baggage/found-baggage.component';
 
 const routes: Routes = [
   {
@@ -33,6 +34,11 @@ const routes: Routes = [
       {
         path: 'flights',
         component: FlightsComponent,
+      },
+      // PRONAĐENI PRTLJAG (backend: službenik ili admin; ekran je za sada u admin dijelu, vidi #5)
+      {
+        path: 'found-baggage',
+        component: FoundBaggageComponent,
       },
 
       // FINANCE

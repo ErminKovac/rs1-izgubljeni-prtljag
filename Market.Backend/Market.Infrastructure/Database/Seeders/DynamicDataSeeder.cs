@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Market.Domain.Entities.Baggage;
 using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Flights;
 using Market.Domain.Entities.Identity;
@@ -21,6 +22,7 @@ public static class DynamicDataSeeder
         await SeedUsersAsync(context);
         await SeedExchangeRatesAsync(context);
         await SeedFlightsAsync(context);
+        await SeedFoundBaggageAsync(context);
     }
  
     /// <summary>
@@ -281,5 +283,57 @@ public static class DynamicDataSeeder
         await context.SaveChangesAsync();
 
         Console.WriteLine($"✅ Dynamic seed: {flights.Count} demo flights added.");
+    }
+
+    /// <summary>
+    /// Demo found baggage (issue #8), recorded by the demo employee in the last few days,
+    /// some with a known flight (taken from the demo flights), some without.
+    /// </summary>
+    private static async Task SeedFoundBaggageAsync(DatabaseContext context)
+    {
+        if (await context.FoundBaggage.AnyAsync())
+            return;
+
+        var employeeId = await context.Users
+            .Where(u => u.Email == "employee@market.local")
+            .Select(u => (int?)u.Id)
+            .FirstOrDefaultAsync();
+
+        if (employeeId is null)
+            return;
+
+        var now = DateTime.UtcNow;
+
+        // demo flights that arrived at the given airport in the last days (null if there are none)
+        async Task<int?> ArrivedAtAsync(int airportId, int daysAgo) => await context.Flights
+            .Where(f => f.ArrivalAirportId == airportId && f.ArrivalTimeUtc.Date == now.Date.AddDays(-daysAgo))
+            .Select(f => (int?)f.Id)
+            .FirstOrDefaultAsync();
+
+        // airports: 1 SJJ, 2 TZL, 7 VIE, 8 FRA, 9 IST
+        var items = new List<FoundBaggageEntity>
+        {
+            new() { AirportId = 1, FlightId = await ArrivedAtAsync(1, 1), TagNumber = "TK483920", BaggageType = BaggageType.Suitcase, Color = "crvena", Description = "Tvrdi kofer srednje veličine, četiri točkića, naljepnica Istanbula.", FoundAtUtc = now.Date.AddDays(-1).AddHours(9) },
+            new() { AirportId = 1, FlightId = await ArrivedAtAsync(1, 1), BaggageType = BaggageType.Backpack, Color = "crna", Description = "Planinarski ranac oko 40 l, bez privjeska, unutra jakna.", FoundAtUtc = now.Date.AddDays(-1).AddHours(11) },
+            new() { AirportId = 1, BaggageType = BaggageType.Bag, Color = "smeđa", Description = "Kožna putna torba s dvije ručke, oštećen patent.", FoundAtUtc = now.Date.AddDays(-2).AddHours(14) },
+            new() { AirportId = 1, FlightId = await ArrivedAtAsync(1, 2), TagNumber = "0235118842", BaggageType = BaggageType.Suitcase, Color = "tamnoplava", Description = "Mekani kofer, velik, ime na privjesku nečitko.", FoundAtUtc = now.Date.AddDays(-2).AddHours(8) },
+            new() { AirportId = 1, BaggageType = BaggageType.SportsEquipment, Color = "plava", Description = "Torba za skije s jednim parom skija.", FoundAtUtc = now.Date.AddDays(-3).AddHours(16) },
+            new() { AirportId = 9, FlightId = await ArrivedAtAsync(9, 1), TagNumber = "PC771204", BaggageType = BaggageType.Suitcase, Color = "siva", Description = "Aluminijski kofer, kabinska veličina, ogrebotine na uglovima.", FoundAtUtc = now.Date.AddDays(-1).AddHours(19) },
+            new() { AirportId = 7, BaggageType = BaggageType.Stroller, Color = "zelena", Description = "Sklopiva dječija kolica, kišna navlaka u korpi.", FoundAtUtc = now.Date.AddDays(-2).AddHours(13) },
+            new() { AirportId = 8, FlightId = await ArrivedAtAsync(8, 3), BaggageType = BaggageType.Bag, Color = "bež", Description = "Platnena torba za laptop, prazna.", FoundAtUtc = now.Date.AddDays(-3).AddHours(17) },
+            new() { AirportId = 2, BaggageType = BaggageType.Other, Color = "crna", Description = "Kutija za gitaru, tvrda, bez instrumenta.", FoundAtUtc = now.Date.AddDays(-4).AddHours(10) },
+            new() { AirportId = 1, BaggageType = BaggageType.Suitcase, Color = "ljubičasta", Description = "Dječiji kofer s crtanim likovima, mali.", FoundAtUtc = now.AddHours(-3) }
+        };
+
+        foreach (var item in items)
+        {
+            item.RecordedById = employeeId.Value;
+            item.CreatedAtUtc = now;
+        }
+
+        context.FoundBaggage.AddRange(items);
+        await context.SaveChangesAsync();
+
+        Console.WriteLine($"✅ Dynamic seed: {items.Count} found baggage items added.");
     }
 }
