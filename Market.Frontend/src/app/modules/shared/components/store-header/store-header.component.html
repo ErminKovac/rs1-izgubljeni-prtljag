@@ -24,12 +24,11 @@
           <mat-icon>manage_accounts</mat-icon>
           <span>{{ 'PUBLIC.NAV.MY_PROFILE' | translate }}</span>
         </a>
-        @if (currentUser.isAdmin()) {
-          <a mat-menu-item routerLink="/admin">
-            <mat-icon>admin_panel_settings</mat-icon>
-            <span>{{ 'PUBLIC.NAV.ADMIN_PANEL' | translate }}</span>
-          </a>
-        }
+        <!-- work panel: admin and employee (issue #26) -->
+        <a mat-menu-item routerLink="/admin" *appHasRole="['admin', 'employee']">
+          <mat-icon>admin_panel_settings</mat-icon>
+          <span>{{ 'PUBLIC.NAV.ADMIN_PANEL' | translate }}</span>
+        </a>
         <mat-divider></mat-divider>
         <a mat-menu-item routerLink="/auth/logout">
           <mat-icon>logout</mat-icon>

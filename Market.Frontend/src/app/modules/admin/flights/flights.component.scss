@@ -17,3 +17,9 @@
   margin: 0 6px;
   color: #546e7a;
 }
+
+// employee sees a lock instead of edit/delete buttons (issue #26)
+.read-only {
+  color: #90a4ae;
+  vertical-align: middle;
+}
