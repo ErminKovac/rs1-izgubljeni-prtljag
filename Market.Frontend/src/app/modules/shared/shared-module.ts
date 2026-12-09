@@ -14,6 +14,7 @@ import { CurrencySelectorComponent } from './components/currency-selector/curren
 import { StoreHeaderComponent } from './components/store-header/store-header.component';
 import { MoneyPipe } from './pipes/money.pipe';
 import { ApiUrlPipe } from './pipes/api-url.pipe';
+import { HasRoleDirective } from './directives/has-role.directive';
 
 
 
@@ -27,7 +28,8 @@ import { ApiUrlPipe } from './pipes/api-url.pipe';
     CurrencySelectorComponent,
     StoreHeaderComponent,
     MoneyPipe,
-    ApiUrlPipe
+    ApiUrlPipe,
+    HasRoleDirective
   ],
   imports: [
     CommonModule,
@@ -54,6 +56,7 @@ import { ApiUrlPipe } from './pipes/api-url.pipe';
     StoreHeaderComponent,
     MoneyPipe,
     ApiUrlPipe,
+    HasRoleDirective,
     materialModules
   ]
 })

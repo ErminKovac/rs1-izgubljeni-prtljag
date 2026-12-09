@@ -8,7 +8,8 @@
         <p class="subtitle">{{ 'FLIGHTS.SUBTITLE' | translate }}</p>
       </div>
     </div>
-    <div class="actions">
+    <!-- only the admin manages flights; the employee only looks them up (issue #26) -->
+    <div class="actions" *appHasRole="'admin'">
       <button mat-raised-button color="primary" type="button" (click)="onCreate()">
         <mat-icon>add</mat-icon>
         {{ 'FLIGHTS.NEW' | translate }}
@@ -111,24 +112,29 @@
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef>{{ 'COMMON.ACTIONS' | translate }}</th>
           <td mat-cell *matCellDef="let f">
-            <button
-              mat-icon-button
-              color="primary"
-              type="button"
-              (click)="onEdit(f)"
-              [matTooltip]="'COMMON.EDIT' | translate"
-            >
-              <mat-icon>edit</mat-icon>
-            </button>
-            <button
-              mat-icon-button
-              color="warn"
-              type="button"
-              (click)="onDelete(f)"
-              [matTooltip]="'COMMON.DELETE' | translate"
-            >
-              <mat-icon>delete</mat-icon>
-            </button>
+            <ng-container *appHasRole="'admin'; else readOnly">
+              <button
+                mat-icon-button
+                color="primary"
+                type="button"
+                (click)="onEdit(f)"
+                [matTooltip]="'COMMON.EDIT' | translate"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                color="warn"
+                type="button"
+                (click)="onDelete(f)"
+                [matTooltip]="'COMMON.DELETE' | translate"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </ng-container>
+            <ng-template #readOnly>
+              <mat-icon class="read-only" [matTooltip]="'FLIGHTS.READ_ONLY' | translate">lock</mat-icon>
+            </ng-template>
           </td>
         </ng-container>
 

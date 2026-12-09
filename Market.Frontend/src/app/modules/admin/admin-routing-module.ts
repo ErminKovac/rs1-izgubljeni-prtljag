@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { inject, NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
 import { AdminLayoutComponent } from './admin-layout/admin-layout.component';
@@ -12,6 +12,18 @@ import {AirlinesComponent} from './airlines/airlines.component';
 import {FlightsComponent} from './flights/flights.component';
 import {FoundBaggageComponent} from './found-baggage/found-baggage.component';
 import {UsersComponent} from './users/users.component';
+import {myAuthData, myAuthGuard} from '../../core/guards/my-auth-guard';
+import {CurrentUserService} from '../../core/services/auth/current-user.service';
+
+/**
+ * Pages only for the admin (issue #26). The whole /admin panel is open to admin and employee
+ * (app-routing-module.ts); these routes narrow it down. An employee who types such an address
+ * is sent to their first page by the guard.
+ */
+const adminOnly = {
+  canActivate: [myAuthGuard],
+  data: myAuthData({ roles: 'admin' }),
+};
 
 const routes: Routes = [
   {
@@ -21,27 +33,31 @@ const routes: Routes = [
       // ŠIFARNICI
       {
         path: 'countries',
+        ...adminOnly,
         component: CountriesComponent,
       },
       {
         path: 'cities',
+        ...adminOnly,
         component: CitiesComponent,
       },
       {
         path: 'airports',
+        ...adminOnly,
         component: AirportsComponent,
       },
       {
         path: 'airlines',
+        ...adminOnly,
         component: AirlinesComponent,
       },
 
-      // LETOVI
+      // LETOVI (employee: read only, buttons are hidden with *appHasRole)
       {
         path: 'flights',
         component: FlightsComponent,
       },
-      // PRONAĐENI PRTLJAG (backend: službenik ili admin; ekran je za sada u admin dijelu, vidi #5)
+      // PRONAĐENI PRTLJAG (backend: službenik ili admin)
       {
         path: 'found-baggage',
         component: FoundBaggageComponent,
@@ -50,18 +66,21 @@ const routes: Routes = [
       // KORISNICI I ULOGE (#5)
       {
         path: 'users',
+        ...adminOnly,
         component: UsersComponent,
       },
 
       // FINANCE
       {
         path: 'exchange-rates',
+        ...adminOnly,
         component: ExchangeRatesComponent,
       },
 
       // POSTAVKE APLIKACIJE (prazna stranica – ovdje idu postavke vaše aplikacije)
       {
         path: 'settings',
+        ...adminOnly,
         component: AdminSettingsComponent,
       },
 
@@ -71,10 +90,10 @@ const routes: Routes = [
         component: MyProfileComponent,
       },
 
-      // default admin route → /admin/settings
+      // default page depends on the role: admin → settings, employee → found baggage
       {
         path: '',
-        redirectTo: 'settings',
+        redirectTo: () => inject(CurrentUserService).getPanelHomeRoute(),
         pathMatch: 'full',
       },
     ],

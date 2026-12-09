@@ -293,6 +293,7 @@
       "TITLE": "Flights",
       "SUBTITLE": "Flight schedule. In a baggage report the passenger picks the flight they took.",
       "NEW": "New flight",
+      "READ_ONLY": "Only the administrator can change flights. An employee can only view them.",
       "CREATE_TITLE": "New flight",
       "EDIT_TITLE": "Edit flight",
       "FLIGHT_NUMBER": "Flight number",

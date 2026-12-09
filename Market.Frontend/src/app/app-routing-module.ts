@@ -1,12 +1,14 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import {myAuthData, myAuthGuard} from './core/guards/my-auth-guard';
+import {STAFF_PANEL_ROLES} from './core/services/auth/current-user.service';
 
 const routes: Routes = [
   {
     path: 'admin',
     canActivate: [myAuthGuard],
-    data: myAuthData({ requireAuth: true, requireAdmin: true }),
+    // work panel: admin and airport employee (issue #26); each page below can narrow it down
+    data: myAuthData({ roles: STAFF_PANEL_ROLES }),
     loadChildren: () =>
       import('./modules/admin/admin-module').then(m => m.AdminModule)
   },

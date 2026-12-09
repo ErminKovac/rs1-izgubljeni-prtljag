@@ -149,7 +149,7 @@
     "ROLES": {
       "ADMIN": "Administrator",
       "MANAGER": "Menadžer",
-      "EMPLOYEE": "Zaposlenik"
+      "EMPLOYEE": "Službenik"
     },
     "MENU": {
       "SYSTEM": "SISTEM",
@@ -293,6 +293,7 @@
       "TITLE": "Letovi",
       "SUBTITLE": "Raspored letova. Putnik u prijavi prtljaga bira let kojim je putovao.",
       "NEW": "Novi let",
+      "READ_ONLY": "Samo administrator mijenja letove. Službenik ih može samo pregledati.",
       "CREATE_TITLE": "Novi let",
       "EDIT_TITLE": "Uredi let",
       "FLIGHT_NUMBER": "Broj leta",

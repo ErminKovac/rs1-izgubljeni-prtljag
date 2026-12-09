@@ -55,7 +55,10 @@
 
     <!-- NAVIGATION MENU -->
     <mat-nav-list>
-      <!-- OPERATIONS SECTION (letovi) -->
+      <!-- Menu items by role (issue #26): *appHasRole shows an item only to the given role(s).
+           The routes are protected separately (admin-routing-module.ts) and the data by the backend. -->
+
+      <!-- OPERATIONS SECTION (letovi) - admin and employee -->
       <div class="nav-section-title">
         {{ 'ADMIN_PANEL.MENU.OPERATIONS' | translate }}
       </div>
@@ -70,50 +73,54 @@
         <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.FOUND_BAGGAGE' | translate }}</span>
       </a>
 
-      <!-- LOCATIONS SECTION (šifarnici) -->
-      <div class="nav-section-title">
-        {{ 'ADMIN_PANEL.MENU.LOCATIONS' | translate }}
-      </div>
+      <!-- LOCATIONS SECTION (šifarnici) - admin only -->
+      <ng-container *appHasRole="'admin'">
+        <div class="nav-section-title">
+          {{ 'ADMIN_PANEL.MENU.LOCATIONS' | translate }}
+        </div>
 
-      <a mat-list-item routerLink="/admin/countries" routerLinkActive="active">
-        <mat-icon matListItemIcon>public</mat-icon>
-        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.COUNTRIES' | translate }}</span>
-      </a>
+        <a mat-list-item routerLink="/admin/countries" routerLinkActive="active">
+          <mat-icon matListItemIcon>public</mat-icon>
+          <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.COUNTRIES' | translate }}</span>
+        </a>
 
-      <a mat-list-item routerLink="/admin/cities" routerLinkActive="active">
-        <mat-icon matListItemIcon>location_city</mat-icon>
-        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.CITIES' | translate }}</span>
-      </a>
+        <a mat-list-item routerLink="/admin/cities" routerLinkActive="active">
+          <mat-icon matListItemIcon>location_city</mat-icon>
+          <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.CITIES' | translate }}</span>
+        </a>
 
-      <a mat-list-item routerLink="/admin/airports" routerLinkActive="active">
-        <mat-icon matListItemIcon>flight_takeoff</mat-icon>
-        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.AIRPORTS' | translate }}</span>
-      </a>
+        <a mat-list-item routerLink="/admin/airports" routerLinkActive="active">
+          <mat-icon matListItemIcon>flight_takeoff</mat-icon>
+          <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.AIRPORTS' | translate }}</span>
+        </a>
 
-      <a mat-list-item routerLink="/admin/airlines" routerLinkActive="active">
-        <mat-icon matListItemIcon>airlines</mat-icon>
-        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.AIRLINES' | translate }}</span>
-      </a>
+        <a mat-list-item routerLink="/admin/airlines" routerLinkActive="active">
+          <mat-icon matListItemIcon>airlines</mat-icon>
+          <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.AIRLINES' | translate }}</span>
+        </a>
+      </ng-container>
 
       <!-- SYSTEM SECTION -->
       <div class="nav-section-title">
         {{ 'ADMIN_PANEL.MENU.SYSTEM' | translate }}
       </div>
 
-      <a mat-list-item routerLink="/admin/users" routerLinkActive="active">
-        <mat-icon matListItemIcon>group</mat-icon>
-        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.USERS' | translate }}</span>
-      </a>
+      <ng-container *appHasRole="'admin'">
+        <a mat-list-item routerLink="/admin/users" routerLinkActive="active">
+          <mat-icon matListItemIcon>group</mat-icon>
+          <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.USERS' | translate }}</span>
+        </a>
 
-      <a mat-list-item routerLink="/admin/exchange-rates" routerLinkActive="active">
-        <mat-icon matListItemIcon>currency_exchange</mat-icon>
-        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.EXCHANGE_RATES' | translate }}</span>
-      </a>
+        <a mat-list-item routerLink="/admin/exchange-rates" routerLinkActive="active">
+          <mat-icon matListItemIcon>currency_exchange</mat-icon>
+          <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.EXCHANGE_RATES' | translate }}</span>
+        </a>
 
-      <a mat-list-item routerLink="/admin/settings" routerLinkActive="active">
-        <mat-icon matListItemIcon>settings</mat-icon>
-        <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.SETTINGS' | translate }}</span>
-      </a>
+        <a mat-list-item routerLink="/admin/settings" routerLinkActive="active">
+          <mat-icon matListItemIcon>settings</mat-icon>
+          <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.SETTINGS' | translate }}</span>
+        </a>
+      </ng-container>
 
       <a mat-list-item routerLink="/admin/profile" routerLinkActive="active">
         <mat-icon matListItemIcon>manage_accounts</mat-icon>
