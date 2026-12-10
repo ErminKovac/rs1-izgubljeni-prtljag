@@ -35,9 +35,10 @@
           <mat-icon>add</mat-icon>
           {{ 'LOST_BAGGAGE.REPORT.ANOTHER' | translate }}
         </button>
-        <a mat-flat-button color="primary" routerLink="/client">
-          <mat-icon>home</mat-icon>
-          {{ 'LOST_BAGGAGE.REPORT.HOME' | translate }}
+        <!-- the new report is now in "My reports" (#7) -->
+        <a mat-flat-button color="primary" [routerLink]="['/client/lost-baggage', created.id]">
+          <mat-icon>visibility</mat-icon>
+          {{ 'LOST_BAGGAGE.REPORT.VIEW' | translate }}
         </a>
       </div>
     </mat-card>

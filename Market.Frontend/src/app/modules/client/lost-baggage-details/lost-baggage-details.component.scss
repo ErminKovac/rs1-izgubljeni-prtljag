@@ -1,0 +1,201 @@
+@use '../client-page';
+
+.details-page {
+  @include client-page.page;
+  max-width: 900px;
+}
+
+@include client-page.status-chip;
+
+.back-link {
+  margin: 0 0 12px -8px;
+}
+
+.state-card {
+  @include client-page.state-card;
+  border-radius: 16px;
+}
+
+.details-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+
+  .label {
+    font-size: 13px;
+    color: client-page.$text-light;
+  }
+
+  .reference {
+    margin: 0;
+    font-family: monospace;
+    font-size: 30px;
+    letter-spacing: 2px;
+  }
+
+  .status-chip.big {
+    padding: 6px 16px;
+    font-size: 15px;
+  }
+}
+
+.section-card {
+  padding: 20px 24px;
+  border-radius: 16px;
+  margin-bottom: 16px;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+    font-size: 18px;
+
+    mat-icon {
+      color: client-page.$primary-blue;
+    }
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+
+  .section-card {
+    margin-bottom: 0;
+  }
+
+  margin-bottom: 16px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 10px 16px;
+  margin: 0;
+
+  dt {
+    color: client-page.$text-light;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 500;
+  }
+
+  .muted {
+    font-weight: 400;
+    font-size: 13px;
+    color: client-page.$text-light;
+  }
+
+  .mono {
+    font-family: monospace;
+  }
+}
+
+.description {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.lost-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: client-page.$text-light;
+}
+
+// normal path of a report: done steps green, current blue, the rest grey
+.steps {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+    font-size: 13px;
+    color: #9e9e9e;
+
+    // line between two dots
+    &:not(:first-child)::before {
+      content: '';
+      position: absolute;
+      top: 13px;
+      right: 50%;
+      width: 100%;
+      height: 2px;
+      background: #e0e0e0;
+    }
+
+    &[data-state='done'] {
+      color: #2e7d32;
+
+      &::before {
+        background: #2e7d32;
+      }
+
+      .step-dot {
+        background: #2e7d32;
+        border-color: #2e7d32;
+      }
+    }
+
+    &[data-state='current'] {
+      color: client-page.$primary-blue;
+      font-weight: 600;
+
+      &::before {
+        background: #2e7d32;
+      }
+
+      .step-dot {
+        border-color: client-page.$primary-blue;
+        box-shadow: 0 0 0 4px client-page.$light-blue;
+        background: client-page.$primary-blue;
+      }
+    }
+  }
+
+  .step-dot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 2px solid #e0e0e0;
+    border-radius: 50%;
+    background: #fff;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: #fff;
+    }
+  }
+}
+
+@media (max-width: 700px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .steps li {
+    font-size: 11px;
+  }
+}

@@ -1,4 +1,6 @@
 import { BaggageType } from '../found-baggage/found-baggage-api.model';
+import { BasePagedQuery } from '../../core/models/paging/base-paged-query';
+import { PageResult } from '../../core/models/paging/page-result';
 
 /**
  * Status of a lost baggage report – SAME numbers as LostBaggageStatus.cs on the backend (the API sends the number).
@@ -30,6 +32,37 @@ export function lostBaggageStatusLabelKey(status: LostBaggageStatus): string {
   return STATUS_LABEL_KEYS[status] ?? 'LOST_BAGGAGE.STATUS.REPORTED';
 }
 
+/** all statuses in order, for the status filter */
+export const LOST_BAGGAGE_STATUS_OPTIONS = (Object.keys(STATUS_LABEL_KEYS).map(Number) as LostBaggageStatus[]).map(
+  (value) => ({ value, labelKey: STATUS_LABEL_KEYS[value] })
+);
+
+/** colour group of the status chip: new → blue, in progress → amber, good end → green, lost → red */
+export type LostBaggageStatusTone = 'new' | 'progress' | 'done' | 'lost';
+
+export function lostBaggageStatusTone(status: LostBaggageStatus): LostBaggageStatusTone {
+  switch (status) {
+    case LostBaggageStatus.Reported:
+      return 'new';
+    case LostBaggageStatus.Delivered:
+    case LostBaggageStatus.Compensated:
+      return 'done';
+    case LostBaggageStatus.DeclaredLost:
+      return 'lost';
+    default:
+      return 'progress';
+  }
+}
+
+/** the normal path of a report, shown as steps on the details page */
+export const LOST_BAGGAGE_HAPPY_PATH: LostBaggageStatus[] = [
+  LostBaggageStatus.Reported,
+  LostBaggageStatus.Searching,
+  LostBaggageStatus.Matched,
+  LostBaggageStatus.OutForDelivery,
+  LostBaggageStatus.Delivered
+];
+
 // === COMMANDS (WRITE) ===
 
 /**
@@ -53,6 +86,68 @@ export interface CreateLostBaggageReportResult {
   id: number;
   /** e.g. "LB000042" – the passenger quotes it when asking about the report */
   referenceNumber: string;
+  status: LostBaggageStatus;
+  /** ISO, UTC */
+  reportedAtUtc: string;
+}
+
+// === QUERIES (READ) ===
+
+/**
+ * Query parameters for GET /LostBaggageReports/my
+ * Corresponds to: ListMyLostBaggageReportsQuery.cs (the passenger comes from the token)
+ */
+export class ListMyLostBaggageReportsRequest extends BasePagedQuery {
+  status?: LostBaggageStatus | null;
+  /** reference number (LB000042), tag number or part of the description */
+  search?: string | null;
+}
+
+/**
+ * Item of GET /LostBaggageReports/my
+ * Corresponds to: ListMyLostBaggageReportsQueryDto.cs
+ */
+export interface ListMyLostBaggageReportsQueryDto {
+  id: number;
+  referenceNumber: string;
+  flightId: number;
+  flightNumber: string;
+  departureAirportIataCode: string;
+  arrivalAirportIataCode: string;
+  /** ISO, UTC */
+  flightDepartureTimeUtc: string;
+  tagNumber: string | null;
+  baggageType: BaggageType;
+  color: string;
+  status: LostBaggageStatus;
+  /** ISO, UTC */
+  reportedAtUtc: string;
+}
+
+export type ListMyLostBaggageReportsResponse = PageResult<ListMyLostBaggageReportsQueryDto>;
+
+/**
+ * Response of GET /LostBaggageReports/my/{id}
+ * Corresponds to: GetMyLostBaggageReportByIdQueryDto.cs
+ */
+export interface GetMyLostBaggageReportByIdQueryDto {
+  id: number;
+  referenceNumber: string;
+  flightId: number;
+  flightNumber: string;
+  airlineName: string;
+  departureAirportIataCode: string;
+  departureAirportName: string;
+  arrivalAirportIataCode: string;
+  arrivalAirportName: string;
+  /** ISO, UTC */
+  flightDepartureTimeUtc: string;
+  /** ISO, UTC */
+  flightArrivalTimeUtc: string;
+  tagNumber: string | null;
+  baggageType: BaggageType;
+  color: string;
+  description: string;
   status: LostBaggageStatus;
   /** ISO, UTC */
   reportedAtUtc: string;

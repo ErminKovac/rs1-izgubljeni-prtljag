@@ -1,0 +1,100 @@
+<div class="details-page">
+  <a mat-button routerLink="/client/lost-baggage" class="back-link">
+    <mat-icon>arrow_back</mat-icon>
+    {{ 'LOST_BAGGAGE.MY.TITLE' | translate }}
+  </a>
+
+  @if (isLoading) {
+    <mat-card class="state-card"><mat-spinner diameter="40"></mat-spinner></mat-card>
+  } @else if (notFound) {
+    <mat-card class="state-card">
+      <mat-icon class="state-icon">search_off</mat-icon>
+      <p>{{ 'LOST_BAGGAGE.DETAILS.NOT_FOUND' | translate }}</p>
+    </mat-card>
+  } @else if (errorMessage) {
+    <mat-card class="state-card">
+      <mat-icon class="state-icon error">error_outline</mat-icon>
+      <p>{{ errorMessage }}</p>
+    </mat-card>
+  } @else if (report) {
+    <div class="details-header">
+      <div>
+        <div class="label">{{ 'LOST_BAGGAGE.REFERENCE_NUMBER' | translate }}</div>
+        <h1 class="reference">{{ report.referenceNumber }}</h1>
+      </div>
+      <span class="status-chip big" [attr.data-tone]="statusTone(report.status)">
+        {{ statusLabelKey(report.status) | translate }}
+      </span>
+    </div>
+
+    <!-- CURRENT STATUS -->
+    <mat-card class="section-card">
+      <h2>{{ 'LOST_BAGGAGE.DETAILS.PROGRESS' | translate }}</h2>
+      @if (isLostPath) {
+        <p class="lost-note">
+          <mat-icon>info</mat-icon>
+          {{ 'LOST_BAGGAGE.DETAILS.LOST_NOTE' | translate }}
+        </p>
+      } @else {
+        <ol class="steps">
+          @for (step of steps; track step) {
+            <li [attr.data-state]="stepState(step)">
+              <span class="step-dot">
+                @if (stepState(step) === 'done') {
+                  <mat-icon>check</mat-icon>
+                }
+              </span>
+              <span class="step-label">{{ statusLabelKey(step) | translate }}</span>
+            </li>
+          }
+        </ol>
+      }
+    </mat-card>
+
+    <div class="grid">
+      <!-- FLIGHT -->
+      <mat-card class="section-card">
+        <h2><mat-icon>flight</mat-icon> {{ 'LOST_BAGGAGE.FLIGHT' | translate }}</h2>
+        <dl class="facts">
+          <dt>{{ 'LOST_BAGGAGE.DETAILS.FLIGHT_NUMBER' | translate }}</dt>
+          <dd>{{ report.flightNumber }} · {{ report.airlineName }}</dd>
+
+          <dt>{{ 'LOST_BAGGAGE.DETAILS.FROM' | translate }}</dt>
+          <dd>
+            {{ report.departureAirportIataCode }} – {{ report.departureAirportName }}
+            <div class="muted">{{ report.flightDepartureTimeUtc | date: 'dd.MM.yyyy. HH:mm' }}</div>
+          </dd>
+
+          <dt>{{ 'LOST_BAGGAGE.DETAILS.TO' | translate }}</dt>
+          <dd>
+            {{ report.arrivalAirportIataCode }} – {{ report.arrivalAirportName }}
+            <div class="muted">{{ report.flightArrivalTimeUtc | date: 'dd.MM.yyyy. HH:mm' }}</div>
+          </dd>
+        </dl>
+      </mat-card>
+
+      <!-- BAGGAGE -->
+      <mat-card class="section-card">
+        <h2><mat-icon>luggage</mat-icon> {{ 'LOST_BAGGAGE.DETAILS.BAGGAGE' | translate }}</h2>
+        <dl class="facts">
+          <dt>{{ 'LOST_BAGGAGE.TYPE' | translate }}</dt>
+          <dd>{{ typeLabelKey(report.baggageType) | translate }}</dd>
+
+          <dt>{{ 'LOST_BAGGAGE.COLOR' | translate }}</dt>
+          <dd>{{ report.color }}</dd>
+
+          <dt>{{ 'LOST_BAGGAGE.DETAILS.TAG_NUMBER' | translate }}</dt>
+          <dd class="mono">{{ report.tagNumber ?? '–' }}</dd>
+
+          <dt>{{ 'LOST_BAGGAGE.REPORTED_AT' | translate }}</dt>
+          <dd>{{ report.reportedAtUtc | date: 'dd.MM.yyyy. HH:mm' }}</dd>
+        </dl>
+      </mat-card>
+    </div>
+
+    <mat-card class="section-card">
+      <h2>{{ 'COMMON.DESCRIPTION' | translate }}</h2>
+      <p class="description">{{ report.description }}</p>
+    </mat-card>
+  }
+</div>

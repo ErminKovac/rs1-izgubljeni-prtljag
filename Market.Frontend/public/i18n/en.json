@@ -376,6 +376,23 @@
         "DECLARED_LOST": "Declared lost",
         "COMPENSATED": "Compensated"
       },
+      "MY": {
+        "TITLE": "My reports",
+        "NEW": "New report",
+        "SEARCH_HINT": "Reference number, tag or description",
+        "EMPTY": "You have not reported any lost baggage yet.",
+        "NO_RESULTS": "No report matches the filters."
+      },
+      "DETAILS": {
+        "PROGRESS": "Where is my baggage",
+        "LOST_NOTE": "The search ended without finding the baggage. You can submit a compensation claim.",
+        "NOT_FOUND": "Report not found.",
+        "BAGGAGE": "Baggage",
+        "FLIGHT_NUMBER": "Flight number",
+        "FROM": "Departure",
+        "TO": "Arrival",
+        "TAG_NUMBER": "Baggage tag"
+      },
       "REPORT": {
         "TITLE": "Report lost baggage",
         "INTRO": "Pick the day and the flight your baggage did not arrive with, then describe the baggage as precisely as you can. We use the description to compare it with found baggage.",
@@ -385,7 +402,7 @@
         "SUCCESS_TITLE": "Report received",
         "SUCCESS_TEXT": "Keep the report number. We will contact you as soon as the baggage is found.",
         "ANOTHER": "Report another bag",
-        "HOME": "Home"
+        "VIEW": "View report"
       }
     },
     "BAGGAGE_TYPES": {
