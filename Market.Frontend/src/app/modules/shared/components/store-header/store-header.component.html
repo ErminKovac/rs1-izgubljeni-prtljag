@@ -20,6 +20,10 @@
 
       <mat-menu #accountMenu="matMenu">
         <div class="account-email">{{ currentUser.currentUser()?.email }}</div>
+        <a mat-menu-item routerLink="/client/lost-baggage/new">
+          <mat-icon>luggage</mat-icon>
+          <span>{{ 'LOST_BAGGAGE.REPORT.TITLE' | translate }}</span>
+        </a>
         <a mat-menu-item routerLink="/client/profile">
           <mat-icon>manage_accounts</mat-icon>
           <span>{{ 'PUBLIC.NAV.MY_PROFILE' | translate }}</span>

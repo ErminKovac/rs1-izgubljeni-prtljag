@@ -58,11 +58,7 @@ public class FoundBaggageEntity : BaseEntity
     /// Brings a tag number to the stored form: no spaces, upper case ("tk 123 456" → "TK123456").
     /// Empty input becomes null (the tag is optional).
     /// </summary>
-    public static string? NormalizeTagNumber(string? tagNumber)
-    {
-        var value = string.Concat((tagNumber ?? string.Empty).Where(c => !char.IsWhiteSpace(c))).ToUpperInvariant();
-        return value.Length == 0 ? null : value;
-    }
+    public static string? NormalizeTagNumber(string? tagNumber) => BaggageTag.Normalize(tagNumber);
 
     /// <summary>
     /// Single source of truth for technical/business constraints.
@@ -70,15 +66,12 @@ public class FoundBaggageEntity : BaseEntity
     /// </summary>
     public static class Constraints
     {
-        public const int TagNumberMinLength = 6;
+        // the tag rules are shared with lost baggage reports (#6), see BaggageTag
+        public const int TagNumberMinLength = BaggageTag.MinLength;
 
-        public const int TagNumberMaxLength = 10;
+        public const int TagNumberMaxLength = BaggageTag.MaxLength;
 
-        /// <summary>
-        /// 6-10 letters or digits: the 10-digit IATA licence plate ("0235123456") or the short
-        /// form with the airline code ("TK123456"). Checked after normalization.
-        /// </summary>
-        public const string TagNumberPattern = "^[A-Z0-9]{6,10}$";
+        public const string TagNumberPattern = BaggageTag.Pattern;
 
         public const int ColorMaxLength = 30;
 

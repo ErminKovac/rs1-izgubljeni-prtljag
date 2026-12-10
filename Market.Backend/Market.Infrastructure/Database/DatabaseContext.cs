@@ -23,6 +23,7 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<FlightEntity> Flights => Set<FlightEntity>();
 
     public DbSet<FoundBaggageEntity> FoundBaggage => Set<FoundBaggageEntity>();
+    public DbSet<LostBaggageReportEntity> LostBaggageReports => Set<LostBaggageReportEntity>();
 
     private readonly TimeProvider _clock;
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)

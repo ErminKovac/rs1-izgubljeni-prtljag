@@ -23,6 +23,7 @@ public static class DynamicDataSeeder
         await SeedExchangeRatesAsync(context);
         await SeedFlightsAsync(context);
         await SeedFoundBaggageAsync(context);
+        await SeedLostBaggageReportsAsync(context);
     }
  
     /// <summary>
@@ -386,5 +387,60 @@ public static class DynamicDataSeeder
         await context.SaveChangesAsync();
 
         Console.WriteLine($"✅ Dynamic seed: {items.Count} found baggage items added.");
+    }
+
+    /// <summary>
+    /// Demo lost baggage reports (issue #6) from the demo passengers. Two of them describe found baggage
+    /// from SeedFoundBaggageAsync (same flight, tag or colour), so matching (#9) has something to find.
+    /// </summary>
+    private static async Task SeedLostBaggageReportsAsync(DatabaseContext context)
+    {
+        if (await context.LostBaggageReports.AnyAsync())
+            return;
+
+        var passengers = await context.Users
+            .Where(u => u.Email == "azra.smajic@email.com" || u.Email == "nina.bijedic@email.com" || u.Email == "iris.memic@email.com")
+            .ToDictionaryAsync(u => u.Email, u => u.Id);
+
+        if (passengers.Count < 3)
+            return;
+
+        var now = DateTime.UtcNow;
+
+        // demo flight that arrived at the airport the given number of days ago (null if there is none)
+        async Task<int?> ArrivedAtAsync(int airportId, int daysAgo) => await context.Flights
+            .Where(f => f.ArrivalAirportId == airportId && f.ArrivalTimeUtc.Date == now.Date.AddDays(-daysAgo))
+            .Select(f => (int?)f.Id)
+            .FirstOrDefaultAsync();
+
+        // airports: 1 SJJ, 9 IST
+        var sjjYesterday = await ArrivedAtAsync(1, 1);
+        var sjjTwoDaysAgo = await ArrivedAtAsync(1, 2);
+        var istYesterday = await ArrivedAtAsync(9, 1);
+
+        if (sjjYesterday is null || sjjTwoDaysAgo is null || istYesterday is null)
+            return;
+
+        var items = new List<LostBaggageReportEntity>
+        {
+            // same tag and flight as the red suitcase found at SJJ yesterday
+            new() { PassengerId = passengers["azra.smajic@email.com"], FlightId = sjjYesterday.Value, TagNumber = "TK483920", BaggageType = BaggageType.Suitcase, Color = "crvena", Description = "Crveni tvrdi kofer, četiri točkića, naljepnica Istanbula. Unutra odjeća i poklon kutija.", ReportedAtUtc = now.Date.AddDays(-1).AddHours(12) },
+            // like the black backpack found at SJJ yesterday, but the passenger has no tag stub
+            new() { PassengerId = passengers["nina.bijedic@email.com"], FlightId = sjjYesterday.Value, BaggageType = BaggageType.Backpack, Color = "crna", Description = "Crni planinarski ranac, oko 40 l, u njemu plava jakna i punjač.", ReportedAtUtc = now.Date.AddDays(-1).AddHours(13) },
+            // nothing found yet
+            new() { PassengerId = passengers["iris.memic@email.com"], FlightId = sjjTwoDaysAgo.Value, TagNumber = "0235990011", BaggageType = BaggageType.Bag, Color = "siva", Description = "Siva putna torba s kožnim ručkama, ime na privjesku.", ReportedAtUtc = now.Date.AddDays(-2).AddHours(10) },
+            new() { PassengerId = passengers["azra.smajic@email.com"], FlightId = istYesterday.Value, BaggageType = BaggageType.SportsEquipment, Color = "plava", Description = "Plava torba s opremom za ronjenje.", ReportedAtUtc = now.Date.AddDays(-1).AddHours(21) }
+        };
+
+        foreach (var item in items)
+        {
+            item.Status = LostBaggageStatus.Reported;
+            item.CreatedAtUtc = now;
+        }
+
+        context.LostBaggageReports.AddRange(items);
+        await context.SaveChangesAsync();
+
+        Console.WriteLine($"✅ Dynamic seed: {items.Count} lost baggage reports added.");
     }
 }
