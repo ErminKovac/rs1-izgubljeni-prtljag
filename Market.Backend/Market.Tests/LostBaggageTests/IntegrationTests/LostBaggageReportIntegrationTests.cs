@@ -1,5 +1,7 @@
 using Market.Application.Common;
 using Market.Application.Modules.Baggage.LostBaggageReports.Commands.Create;
+using Market.Application.Modules.Baggage.LostBaggageReports.Queries.GetMineById;
+using Market.Application.Modules.Baggage.LostBaggageReports.Queries.ListMine;
 using Market.Application.Modules.Flights.Flights.Queries.List;
 using Market.Domain.Entities.Baggage;
 using Microsoft.Extensions.DependencyInjection;
@@ -97,5 +99,42 @@ public class LostBaggageReportIntegrationTests
         var body = await response.Content.ReadAsStringAsync();
         Assert.Contains("tagNumber", body, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("color", body, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task MyReports_Anonymous_ShouldReturnUnauthorized()
+    {
+        var response = await _factory.CreateClient().GetAsync("/LostBaggageReports/my");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task MyReports_NewReportIsListedAndHasDetails_OtherPassengerGetsNotFound()
+    {
+        var nina = await _factory.GetAuthenticatedClientAsync(PassengerEmail, PassengerPassword);
+        var flight = await FindFlightAsync(nina, departed: true);
+        var tag = $"ZY{Random.Shared.Next(100000, 999999)}";
+
+        var created = await nina.PostAsJsonAsync("/LostBaggageReports", Body(flight.Id, tag));
+        var result = (await created.Content.ReadFromJsonAsync<CreateLostBaggageReportResult>())!;
+
+        // Location of the new report points to its details
+        Assert.EndsWith($"/LostBaggageReports/my/{result.Id}", created.Headers.Location!.ToString(), StringComparison.OrdinalIgnoreCase);
+
+        var page = await nina.GetFromJsonAsync<PageResult<ListMyLostBaggageReportsQueryDto>>($"/LostBaggageReports/my?search={tag}");
+        Assert.Equal(result.Id, Assert.Single(page!.Items).Id);
+
+        var details = await nina.GetFromJsonAsync<GetMyLostBaggageReportByIdQueryDto>($"/LostBaggageReports/my/{result.Id}");
+        Assert.Equal(tag, details!.TagNumber);
+        Assert.Equal(LostBaggageStatus.Reported, details.Status);
+
+        // Azra cannot open Nina's report and does not see it in her list
+        var azra = await _factory.GetAuthenticatedClientAsync("azra.smajic@email.com", PassengerPassword);
+        var forbidden = await azra.GetAsync($"/LostBaggageReports/my/{result.Id}");
+        Assert.Equal(HttpStatusCode.NotFound, forbidden.StatusCode);
+
+        var azraPage = await azra.GetFromJsonAsync<PageResult<ListMyLostBaggageReportsQueryDto>>($"/LostBaggageReports/my?search={tag}");
+        Assert.Empty(azraPage!.Items);
     }
 }

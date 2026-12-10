@@ -1,0 +1,130 @@
+@use '../client-page';
+
+.my-reports-page {
+  @include client-page.page;
+  max-width: 900px;
+}
+
+@include client-page.status-chip;
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.page-title {
+  @include client-page.page-title;
+}
+
+.filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.search-field {
+  flex: 1 1 280px;
+}
+
+.status-field {
+  width: 220px;
+}
+
+.clear-button {
+  height: 56px;
+}
+
+.state-card {
+  @include client-page.state-card;
+  border-radius: 16px;
+}
+
+.report-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: opacity 0.2s;
+
+  &.loading {
+    opacity: 0.5;
+  }
+}
+
+// whole card is a link to the details
+.report-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    border-color: client-page.$primary-blue;
+    box-shadow: 0 2px 8px rgba(74, 144, 226, 0.15);
+  }
+}
+
+.item-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.item-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.reference {
+  font-family: monospace;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.item-baggage {
+  font-weight: 500;
+
+  .tag {
+    font-family: monospace;
+    color: client-page.$text-light;
+  }
+}
+
+.item-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 13px;
+  color: client-page.$text-light;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  .dot {
+    margin: 0 4px;
+  }
+}
+
+.chevron {
+  color: client-page.$text-light;
+}

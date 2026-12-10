@@ -6,13 +6,17 @@ import {ClientLayoutComponent} from './client-layout/client-layout.component';
 import {ClientHomeComponent} from './client-home/client-home.component';
 import {AccountModule} from '../account/account-module';
 import {ReportLostBaggageComponent} from './report-lost-baggage/report-lost-baggage.component';
+import {MyLostBaggageComponent} from './my-lost-baggage/my-lost-baggage.component';
+import {LostBaggageDetailsComponent} from './lost-baggage-details/lost-baggage-details.component';
 
 
 @NgModule({
   declarations: [
     ClientLayoutComponent,
     ClientHomeComponent,
-    ReportLostBaggageComponent
+    ReportLostBaggageComponent,
+    MyLostBaggageComponent,
+    LostBaggageDetailsComponent
   ],
   imports: [
     SharedModule,

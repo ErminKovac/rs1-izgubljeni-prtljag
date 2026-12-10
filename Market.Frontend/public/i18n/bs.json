@@ -376,6 +376,23 @@
         "DECLARED_LOST": "Proglašen izgubljenim",
         "COMPENSATED": "Isplaćena odšteta"
       },
+      "MY": {
+        "TITLE": "Moje prijave",
+        "NEW": "Nova prijava",
+        "SEARCH_HINT": "Broj prijave, oznaka ili opis",
+        "EMPTY": "Još niste prijavili izgubljeni prtljag.",
+        "NO_RESULTS": "Nijedna prijava ne odgovara filterima."
+      },
+      "DETAILS": {
+        "PROGRESS": "Gdje je moj prtljag",
+        "LOST_NOTE": "Potraga je završena bez pronalaska prtljaga. Možete podnijeti zahtjev za odštetu.",
+        "NOT_FOUND": "Prijava nije pronađena.",
+        "BAGGAGE": "Prtljag",
+        "FLIGHT_NUMBER": "Broj leta",
+        "FROM": "Polazak",
+        "TO": "Dolazak",
+        "TAG_NUMBER": "Oznaka prtljaga"
+      },
       "REPORT": {
         "TITLE": "Prijavi izgubljeni prtljag",
         "INTRO": "Izaberite dan i let s kojeg prtljag nije stigao, pa opišite prtljag što preciznije. Opis koristimo da ga uporedimo s pronađenim prtljagom.",
@@ -385,7 +402,7 @@
         "SUCCESS_TITLE": "Prijava je zaprimljena",
         "SUCCESS_TEXT": "Sačuvajte broj prijave. Javićemo vam se čim se prtljag pronađe.",
         "ANOTHER": "Prijavi još jedan prtljag",
-        "HOME": "Početna"
+        "VIEW": "Pogledaj prijavu"
       }
     },
     "BAGGAGE_TYPES": {

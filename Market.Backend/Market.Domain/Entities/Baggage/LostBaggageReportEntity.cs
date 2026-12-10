@@ -54,6 +54,22 @@ public class LostBaggageReportEntity : BaseEntity
     public static string FormatReferenceNumber(int id) => $"LB{id:D6}";
 
     /// <summary>
+    /// The opposite of <see cref="FormatReferenceNumber"/>: " lb000042 " → 42.
+    /// Returns null when the text is not a reference number (then it is searched as a tag or description).
+    /// </summary>
+    public static int? TryParseReferenceNumber(string? text)
+    {
+        var value = text?.Trim().ToUpperInvariant();
+
+        if (value is null || value.Length < 3 || !value.StartsWith("LB"))
+            return null;
+
+        return int.TryParse(value.AsSpan(2), System.Globalization.NumberStyles.None, null, out var id) && id > 0
+            ? id
+            : null;
+    }
+
+    /// <summary>
     /// Single source of truth for technical/business constraints.
     /// Used in validators and EF configuration.
     /// </summary>
