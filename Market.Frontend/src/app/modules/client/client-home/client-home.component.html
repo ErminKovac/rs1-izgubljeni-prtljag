@@ -13,7 +13,11 @@
     </mat-card-content>
 
     <mat-card-actions align="end">
-      <a mat-flat-button routerLink="/client/profile">
+      <a mat-flat-button color="primary" routerLink="/client/lost-baggage/new">
+        <mat-icon>luggage</mat-icon>
+        {{ 'LOST_BAGGAGE.REPORT.TITLE' | translate }}
+      </a>
+      <a mat-stroked-button routerLink="/client/profile">
         <mat-icon>manage_accounts</mat-icon>
         {{ 'CLIENT.HOME.MY_PROFILE' | translate }}
       </a>

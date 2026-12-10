@@ -128,7 +128,7 @@
     "HOME": {
       "TITLE": "Welcome",
       "LOGGED_IN_AS": "You are logged in as {{email}}.",
-      "DESCRIPTION": "Manage your profile or use the currency converter.",
+      "DESCRIPTION": "Report lost baggage, manage your profile or use the currency converter.",
       "LOGOUT": "Log out",
       "MY_PROFILE": "My profile"
     },
@@ -355,6 +355,38 @@
       "UPDATED": "Found baggage saved.",
       "DELETED": "Found baggage deleted.",
       "DELETE_FAILED": "Cannot delete"
+    },
+    "LOST_BAGGAGE": {
+      "FLIGHT": "Flight",
+      "FLIGHT_DATE": "Flight date",
+      "TYPE": "Baggage type",
+      "COLOR": "Colour",
+      "TAG_NUMBER_OPTIONAL": "Baggage tag (optional)",
+      "TAG_NUMBER_HINT": "Number from the receipt you got at check-in, e.g. TK123456",
+      "DESCRIPTION_HINT": "What the baggage looks like (brand, size, damage, tags) and what is inside",
+      "REFERENCE_NUMBER": "Report number",
+      "STATUS_LABEL": "Status",
+      "REPORTED_AT": "Reported",
+      "STATUS": {
+        "REPORTED": "Reported",
+        "SEARCHING": "Searching",
+        "MATCHED": "Found",
+        "OUT_FOR_DELIVERY": "Out for delivery",
+        "DELIVERED": "Delivered",
+        "DECLARED_LOST": "Declared lost",
+        "COMPENSATED": "Compensated"
+      },
+      "REPORT": {
+        "TITLE": "Report lost baggage",
+        "INTRO": "Pick the day and the flight your baggage did not arrive with, then describe the baggage as precisely as you can. We use the description to compare it with found baggage.",
+        "FLIGHT_HINT": "Flights of that day that have already departed.",
+        "NO_FLIGHTS": "No flights have departed on that day yet. Pick another date.",
+        "SUBMIT": "Send report",
+        "SUCCESS_TITLE": "Report received",
+        "SUCCESS_TEXT": "Keep the report number. We will contact you as soon as the baggage is found.",
+        "ANOTHER": "Report another bag",
+        "HOME": "Home"
+      }
     },
     "BAGGAGE_TYPES": {
       "SUITCASE": "Suitcase",

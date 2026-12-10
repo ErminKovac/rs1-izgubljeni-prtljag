@@ -128,7 +128,7 @@
     "HOME": {
       "TITLE": "Dobrodošli",
       "LOGGED_IN_AS": "Prijavljeni ste kao {{email}}.",
-      "DESCRIPTION": "Upravljajte svojim profilom ili koristite konvertor valuta.",
+      "DESCRIPTION": "Prijavite izgubljeni prtljag, upravljajte svojim profilom ili koristite konvertor valuta.",
       "LOGOUT": "Odjava",
       "MY_PROFILE": "Moj profil"
     },
@@ -355,6 +355,38 @@
       "UPDATED": "Pronađeni prtljag je sačuvan.",
       "DELETED": "Pronađeni prtljag je obrisan.",
       "DELETE_FAILED": "Brisanje nije moguće"
+    },
+    "LOST_BAGGAGE": {
+      "FLIGHT": "Let",
+      "FLIGHT_DATE": "Datum leta",
+      "TYPE": "Vrsta prtljaga",
+      "COLOR": "Boja",
+      "TAG_NUMBER_OPTIONAL": "Oznaka prtljaga (opciono)",
+      "TAG_NUMBER_HINT": "Broj s potvrde koju ste dobili pri predaji, npr. TK123456",
+      "DESCRIPTION_HINT": "Kako prtljag izgleda (marka, veličina, oštećenja, privjesci) i šta je unutra",
+      "REFERENCE_NUMBER": "Broj prijave",
+      "STATUS_LABEL": "Status",
+      "REPORTED_AT": "Prijavljeno",
+      "STATUS": {
+        "REPORTED": "Prijavljen",
+        "SEARCHING": "U potrazi",
+        "MATCHED": "Pronađen",
+        "OUT_FOR_DELIVERY": "U dostavi",
+        "DELIVERED": "Isporučen",
+        "DECLARED_LOST": "Proglašen izgubljenim",
+        "COMPENSATED": "Isplaćena odšteta"
+      },
+      "REPORT": {
+        "TITLE": "Prijavi izgubljeni prtljag",
+        "INTRO": "Izaberite dan i let s kojeg prtljag nije stigao, pa opišite prtljag što preciznije. Opis koristimo da ga uporedimo s pronađenim prtljagom.",
+        "FLIGHT_HINT": "Prikazani su letovi tog dana koji su već poletjeli.",
+        "NO_FLIGHTS": "Tog dana nema letova koji su već poletjeli. Izaberite drugi datum.",
+        "SUBMIT": "Pošalji prijavu",
+        "SUCCESS_TITLE": "Prijava je zaprimljena",
+        "SUCCESS_TEXT": "Sačuvajte broj prijave. Javićemo vam se čim se prtljag pronađe.",
+        "ANOTHER": "Prijavi još jedan prtljag",
+        "HOME": "Početna"
+      }
     },
     "BAGGAGE_TYPES": {
       "SUITCASE": "Kofer",

@@ -1,0 +1,148 @@
+<div class="report-page">
+  <h1 class="page-title">
+    <mat-icon>luggage</mat-icon>
+    {{ 'LOST_BAGGAGE.REPORT.TITLE' | translate }}
+  </h1>
+
+  @if (created) {
+    <!-- CONFIRMATION -->
+    <mat-card class="report-card success-card">
+      <mat-icon class="success-icon">check_circle</mat-icon>
+      <h2>{{ 'LOST_BAGGAGE.REPORT.SUCCESS_TITLE' | translate }}</h2>
+      <p>{{ 'LOST_BAGGAGE.REPORT.SUCCESS_TEXT' | translate }}</p>
+
+      <dl class="summary">
+        <dt>{{ 'LOST_BAGGAGE.REFERENCE_NUMBER' | translate }}</dt>
+        <dd class="reference">{{ created.referenceNumber }}</dd>
+
+        <dt>{{ 'LOST_BAGGAGE.STATUS_LABEL' | translate }}</dt>
+        <dd><span class="status-chip">{{ statusLabelKey(created.status) | translate }}</span></dd>
+
+        @if (createdFlight) {
+          <dt>{{ 'LOST_BAGGAGE.FLIGHT' | translate }}</dt>
+          <dd>
+            {{ createdFlight.flightNumber }} · {{ createdFlight.departureAirportIataCode }} →
+            {{ createdFlight.arrivalAirportIataCode }} · {{ createdFlight.departureTimeUtc | date: 'dd.MM.yyyy. HH:mm' }}
+          </dd>
+        }
+
+        <dt>{{ 'LOST_BAGGAGE.REPORTED_AT' | translate }}</dt>
+        <dd>{{ created.reportedAtUtc | date: 'dd.MM.yyyy. HH:mm' }}</dd>
+      </dl>
+
+      <div class="actions">
+        <button mat-stroked-button type="button" (click)="onReportAnother()">
+          <mat-icon>add</mat-icon>
+          {{ 'LOST_BAGGAGE.REPORT.ANOTHER' | translate }}
+        </button>
+        <a mat-flat-button color="primary" routerLink="/client">
+          <mat-icon>home</mat-icon>
+          {{ 'LOST_BAGGAGE.REPORT.HOME' | translate }}
+        </a>
+      </div>
+    </mat-card>
+  } @else {
+    <!-- FORM -->
+    <mat-card class="report-card">
+      <p class="intro">{{ 'LOST_BAGGAGE.REPORT.INTRO' | translate }}</p>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="report-form">
+        @if (errorMessage) {
+          <div class="error-banner" role="alert">
+            <mat-icon>error</mat-icon>
+            <span>{{ errorMessage }}</span>
+          </div>
+        }
+
+        <!-- WHICH FLIGHT -->
+        <div class="row">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="date-field">
+            <mat-label>{{ 'LOST_BAGGAGE.FLIGHT_DATE' | translate }}</mat-label>
+            <input matInput [matDatepicker]="flightPicker" [max]="today" formControlName="flightDate" />
+            <mat-datepicker-toggle matIconSuffix [for]="flightPicker"></mat-datepicker-toggle>
+            <mat-datepicker #flightPicker></mat-datepicker>
+            <mat-error><app-fit-field-error [control]="form.controls.flightDate" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="flight-field">
+            <mat-label>{{ 'LOST_BAGGAGE.FLIGHT' | translate }}</mat-label>
+            <mat-select formControlName="flightId">
+              @for (f of flights; track f.id) {
+                <mat-option [value]="f.id">
+                  {{ f.flightNumber }} · {{ f.departureAirportIataCode }} → {{ f.arrivalAirportIataCode }} ·
+                  {{ f.departureTimeUtc | date: 'HH:mm' }}
+                </mat-option>
+              }
+            </mat-select>
+            <mat-hint>
+              {{
+                (isLoadingFlights
+                  ? 'COMMON.LOADING'
+                  : flights.length
+                    ? 'LOST_BAGGAGE.REPORT.FLIGHT_HINT'
+                    : 'LOST_BAGGAGE.REPORT.NO_FLIGHTS') | translate
+              }}
+            </mat-hint>
+            <mat-error><app-fit-field-error [control]="form.controls.flightId" /></mat-error>
+          </mat-form-field>
+        </div>
+
+        <!-- WHAT -->
+        <div class="row">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'LOST_BAGGAGE.TYPE' | translate }}</mat-label>
+            <mat-select formControlName="baggageType">
+              @for (t of baggageTypes; track t.value) {
+                <mat-option [value]="t.value">{{ t.labelKey | translate }}</mat-option>
+              }
+            </mat-select>
+            <mat-error><app-fit-field-error [control]="form.controls.baggageType" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'LOST_BAGGAGE.COLOR' | translate }}</mat-label>
+            <input matInput formControlName="color" [maxlength]="colorMaxLength" autocomplete="off" />
+            <mat-error><app-fit-field-error [control]="form.controls.color" /></mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'LOST_BAGGAGE.TAG_NUMBER_OPTIONAL' | translate }}</mat-label>
+            <input matInput formControlName="tagNumber" maxlength="14" autocomplete="off" class="uppercase" />
+            <mat-hint>{{ 'LOST_BAGGAGE.TAG_NUMBER_HINT' | translate }}</mat-hint>
+            <mat-error>
+              <app-fit-field-error
+                [control]="form.controls.tagNumber"
+                [messages]="{ tagNumberFormat: 'FOUND_BAGGAGE.TAG_NUMBER_FORMAT' }"
+              />
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width">
+          <mat-label>{{ 'COMMON.DESCRIPTION' | translate }}</mat-label>
+          <textarea
+            matInput
+            formControlName="description"
+            rows="5"
+            [maxlength]="descriptionMaxLength"
+            [placeholder]="'LOST_BAGGAGE.DESCRIPTION_HINT' | translate"
+          ></textarea>
+          <mat-hint align="end">{{ form.controls.description.value.length }}/{{ descriptionMaxLength }}</mat-hint>
+          <mat-error><app-fit-field-error [control]="form.controls.description" /></mat-error>
+        </mat-form-field>
+
+        <div class="actions">
+          <a mat-button routerLink="/client">{{ 'COMMON.CANCEL' | translate }}</a>
+          <button mat-flat-button color="primary" type="submit" [disabled]="isSaving">
+            @if (isSaving) {
+              <mat-spinner diameter="18"></mat-spinner>
+            } @else {
+              <mat-icon>send</mat-icon>
+            }
+            {{ 'LOST_BAGGAGE.REPORT.SUBMIT' | translate }}
+          </button>
+        </div>
+      </form>
+    </mat-card>
+  }
+</div>

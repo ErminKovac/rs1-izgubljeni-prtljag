@@ -24,6 +24,7 @@ import { applyServerErrors } from '../../../../core/forms/server-errors';
 import { CrossFieldErrorStateMatcher } from '../../../../core/forms/validators';
 import { getErrorMessage } from '../../../../core/interceptors/error-logging-interceptor.service';
 import { allItemsPaging, createPaging } from '../../../../core/models/paging/paging-utils';
+import { normalizeTagNumber, tagNumberFormat } from '../../../../core/forms/baggage-tag';
 
 /** foundBaggageId postoji → uređivanje; airportId = unaprijed odabrani aerodrom kod dodavanja */
 export interface FoundBaggageUpsertDialogData {
@@ -43,18 +44,12 @@ interface FoundBaggageForm {
   description: FormControl<string>;
 }
 
-/** isto kao FoundBaggageEntity.Constraints na backendu */
-const TAG_NUMBER_PATTERN = /^[A-Z0-9]{6,10}$/;
+/** isto kao FoundBaggageEntity.Constraints na backendu (oznaka: core/forms/baggage-tag.ts) */
 const COLOR_MAX_LENGTH = 30;
 const DESCRIPTION_MAX_LENGTH = 1000;
 
 /** koliko dana prije pronalaska se nude letovi (prtljag često stoji dan-dva dok ga neko ne prijavi) */
 const FLIGHT_LOOKBACK_DAYS = 3;
-
-/** "tk 123 456" → "TK123456" (isto kao FoundBaggageEntity.NormalizeTagNumber) */
-function normalizeTagNumber(value: string | null | undefined): string {
-  return (value ?? '').replace(/\s+/g, '').toUpperCase();
-}
 
 /**
  * Dijalog za evidentiranje i izmjenu pronađenog prtljaga.
@@ -239,15 +234,6 @@ export class FoundBaggageUpsertComponent implements OnInit {
   onCancel(): void {
     this.dialogRef.close(false);
   }
-}
-
-/** Validator polja: oznaka je opciona, ali ako je upisana mora imati 6-10 slova/cifara (razmaci se ignorišu). */
-function tagNumberFormat(control: AbstractControl): ValidationErrors | null {
-  const value = normalizeTagNumber(control.value);
-  if (!value) {
-    return null;
-  }
-  return TAG_NUMBER_PATTERN.test(value) ? null : { tagNumberFormat: true };
 }
 
 /** Validator grupe: datum + vrijeme pronalaska nisu u budućnosti. Greška: { inFuture: true } */
