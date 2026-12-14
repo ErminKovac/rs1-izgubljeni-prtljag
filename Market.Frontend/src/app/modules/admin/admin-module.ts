@@ -20,6 +20,7 @@ import { UsersComponent } from './users/users.component';
 import { UserRolesComponent } from './users/user-roles/user-roles.component';
 import { FoundBaggageComponent } from './found-baggage/found-baggage.component';
 import { FoundBaggageUpsertComponent } from './found-baggage/found-baggage-upsert/found-baggage-upsert.component';
+import { MatchSuggestionsComponent } from './match-suggestions/match-suggestions.component';
 
 
 @NgModule({
@@ -43,6 +44,7 @@ import { FoundBaggageUpsertComponent } from './found-baggage/found-baggage-upser
     // PRONAĐENI PRTLJAG (issue #8)
     FoundBaggageComponent,
     FoundBaggageUpsertComponent,
+    MatchSuggestionsComponent,
     // KORISNICI I ULOGE (issue #5)
     UsersComponent,
     UserRolesComponent,

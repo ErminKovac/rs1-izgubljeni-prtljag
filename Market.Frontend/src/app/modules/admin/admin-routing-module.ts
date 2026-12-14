@@ -11,6 +11,7 @@ import {AirportsComponent} from './locations/airports/airports.component';
 import {AirlinesComponent} from './airlines/airlines.component';
 import {FlightsComponent} from './flights/flights.component';
 import {FoundBaggageComponent} from './found-baggage/found-baggage.component';
+import {MatchSuggestionsComponent} from './match-suggestions/match-suggestions.component';
 import {UsersComponent} from './users/users.component';
 import {myAuthData, myAuthGuard} from '../../core/guards/my-auth-guard';
 import {CurrentUserService} from '../../core/services/auth/current-user.service';
@@ -61,6 +62,11 @@ const routes: Routes = [
       {
         path: 'found-baggage',
         component: FoundBaggageComponent,
+      },
+      // PRIJEDLOZI POKLAPANJA (#9, backend: službenik ili admin)
+      {
+        path: 'match-suggestions',
+        component: MatchSuggestionsComponent,
       },
 
       // KORISNICI I ULOGE (#5)
