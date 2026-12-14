@@ -1,6 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
+using Market.Application.Abstractions;
 using Market.Application.Common;
+using Market.Application.Common.Exceptions;
+using Market.Application.Modules.Baggage.FoundBaggage.Commands.Delete;
+using Market.Application.Modules.Baggage.Matching.Commands.Decide;
 using Market.Application.Modules.Baggage.Matching;
 using Market.Application.Modules.Baggage.Matching.Queries.ListSuggestions;
 using Market.Domain.Entities.Baggage;
@@ -94,7 +98,20 @@ public class MatchSuggestionsHandlerTests
     private static readonly DateTime Now = new(2026, 12, 15, 12, 0, 0, DateTimeKind.Utc);
 
     private sealed record Data(DatabaseContext Context, LostBaggageReportEntity Report, FoundBaggageEntity Same,
-        FoundBaggageEntity Similar, FoundBaggageEntity BeforeTakeOff, FoundBaggageEntity OtherAirport);
+        FoundBaggageEntity Similar, FoundBaggageEntity BeforeTakeOff, FoundBaggageEntity OtherAirport, MarketUserEntity Employee);
+
+    /// <summary>Logged-in airport employee for the decide handler (IAppCurrentUser without HTTP).</summary>
+    private sealed class FakeCurrentUser(int userId) : IAppCurrentUser
+    {
+        public int? UserId => userId;
+        public string? Email => "e@test.local";
+        public bool IsAuthenticated => true;
+        public bool IsAdmin => false;
+        public bool IsManager => false;
+        public bool IsEmployee => true;
+        public bool IsCourier => false;
+        public int? AirportId => 1;
+    }
 
     private static async Task<Data> CreateDataAsync(LostBaggageStatus reportStatus = LostBaggageStatus.Reported)
     {
@@ -141,7 +158,7 @@ public class MatchSuggestionsHandlerTests
 
         context.AddRange(report, same, similar, beforeTakeOff, otherAirport);
         await context.SaveChangesAsync();
-        return new Data(context, report, same, similar, beforeTakeOff, otherAirport);
+        return new Data(context, report, same, similar, beforeTakeOff, otherAirport, employee);
     }
 
     private static Task<PageResult<ListMatchSuggestionsQueryDto>> ListAsync(Data d, ListMatchSuggestionsQuery query) =>
@@ -182,6 +199,121 @@ public class MatchSuggestionsHandlerTests
 
         Assert.Equal(expected, page.TotalItems);
     }
+
+    // ---------- #10: confirm / reject ----------
+
+    private static Task<DecideMatchResult> DecideAsync(Data d, int reportId, int foundId, BaggageMatchStatus decision) =>
+        new DecideMatchCommandHandler(d.Context, new FakeCurrentUser(d.Employee.Id), new FakeTimeProvider(Now))
+            .Handle(new DecideMatchCommand { ReportId = reportId, FoundBaggageId = foundId, Decision = decision }, CancellationToken.None);
+
+    /// <summary>A second open report from the same flight, to test "one found item → one confirmed match".</summary>
+    private static async Task<LostBaggageReportEntity> AddSecondReportAsync(Data d)
+    {
+        var second = new LostBaggageReportEntity
+        {
+            PassengerId = d.Report.PassengerId, FlightId = d.Report.FlightId, BaggageType = BaggageType.Suitcase,
+            Color = "crvena", Description = "Crveni kofer"
+        };
+        second.MarkReported(d.Report.PassengerId, Now.AddHours(-3));
+        d.Context.Add(second);
+        await d.Context.SaveChangesAsync();
+        return second;
+    }
+
+    [Fact]
+    public async Task Confirm_ReportBecomesMatched_WithHistoryRow()
+    {
+        var d = await CreateDataAsync();
+
+        var result = await DecideAsync(d, d.Report.Id, d.Same.Id, BaggageMatchStatus.Confirmed);
+
+        Assert.Equal(LostBaggageStatus.Matched, result.ReportStatus);
+        Assert.True(result.Score >= 80);
+        var last = d.Report.StatusHistory.OrderBy(h => h.ChangedAtUtc).ThenBy(h => h.Id).Last();
+        Assert.Equal(LostBaggageStatus.Matched, last.NewStatus);
+        Assert.Equal(d.Employee.Id, last.ChangedById);
+    }
+
+    [Fact]
+    public async Task Confirm_FoundAlreadyConfirmedForAnotherReport_Throws409()
+    {
+        var d = await CreateDataAsync();
+        var second = await AddSecondReportAsync(d);
+        await DecideAsync(d, d.Report.Id, d.Same.Id, BaggageMatchStatus.Confirmed);
+
+        var ex = await Assert.ThrowsAsync<MarketBusinessRuleException>(
+            () => DecideAsync(d, second.Id, d.Same.Id, BaggageMatchStatus.Confirmed));
+
+        Assert.Equal("match.foundAlreadyMatched", ex.Code);
+    }
+
+    [Fact]
+    public async Task Confirm_ReportAlreadyMatched_Throws409()
+    {
+        var d = await CreateDataAsync();
+        await DecideAsync(d, d.Report.Id, d.Same.Id, BaggageMatchStatus.Confirmed);
+
+        var ex = await Assert.ThrowsAsync<MarketBusinessRuleException>(
+            () => DecideAsync(d, d.Report.Id, d.Similar.Id, BaggageMatchStatus.Confirmed));
+
+        Assert.Equal("match.reportNotOpen", ex.Code);
+    }
+
+    [Fact]
+    public async Task Decide_SamePairTwice_Throws409()
+    {
+        var d = await CreateDataAsync();
+        await DecideAsync(d, d.Report.Id, d.Similar.Id, BaggageMatchStatus.Rejected);
+
+        var ex = await Assert.ThrowsAsync<MarketBusinessRuleException>(
+            () => DecideAsync(d, d.Report.Id, d.Similar.Id, BaggageMatchStatus.Confirmed));
+
+        Assert.Equal("match.alreadyDecided", ex.Code);
+    }
+
+    [Fact]
+    public async Task Reject_ReportStaysOpen_AndPairIsNotSuggestedAgain()
+    {
+        var d = await CreateDataAsync();
+
+        var result = await DecideAsync(d, d.Report.Id, d.Similar.Id, BaggageMatchStatus.Rejected);
+        var page = await ListAsync(d, new ListMatchSuggestionsQuery());
+
+        Assert.Equal(LostBaggageStatus.Reported, result.ReportStatus);
+        Assert.Equal(d.Same.Id, Assert.Single(page.Items).Found.Id);
+    }
+
+    [Fact]
+    public async Task Confirm_FoundIsNoLongerSuggestedForOtherReports()
+    {
+        var d = await CreateDataAsync();
+        var second = await AddSecondReportAsync(d);
+
+        await DecideAsync(d, d.Report.Id, d.Same.Id, BaggageMatchStatus.Confirmed);
+        var page = await ListAsync(d, new ListMatchSuggestionsQuery { ReportId = second.Id, MinScore = 0 });
+
+        Assert.DoesNotContain(page.Items, s => s.Found.Id == d.Same.Id);
+    }
+
+    [Fact]
+    public async Task DeleteFound_WithConfirmedMatch_Throws409()
+    {
+        // the #8 rule that waited for this table
+        var d = await CreateDataAsync();
+        await DecideAsync(d, d.Report.Id, d.Same.Id, BaggageMatchStatus.Confirmed);
+
+        await Assert.ThrowsAsync<MarketConflictException>(() =>
+            new DeleteFoundBaggageCommandHandler(d.Context).Handle(new DeleteFoundBaggageCommand { Id = d.Same.Id }, CancellationToken.None));
+    }
+
+    [Fact]
+    public void Validator_UnknownDecision_Fails()
+    {
+        var result = new DecideMatchCommandValidator().Validate(
+            new DecideMatchCommand { ReportId = 1, FoundBaggageId = 1, Decision = (BaggageMatchStatus)7 });
+
+        Assert.False(result.IsValid);
+    }
 }
 
 /// <summary>
@@ -219,5 +351,26 @@ public class BaggageMatchingIntegrationTests
         var redSuitcase = Assert.Single(page!.Items, s => s.Report.TagNumber == "TK483920" && s.Found.TagNumber == "TK483920");
         Assert.Contains(MatchReason.SameTag, redSuitcase.Reasons);
         Assert.Contains(MatchReason.SameFlight, redSuitcase.Reasons);
+    }
+
+    [Fact]
+    public async Task Decide_Passenger_ShouldReturnForbidden()
+    {
+        var client = await _factory.GetAuthenticatedClientAsync("nina.bijedic@email.com", "Customer123!");
+
+        var response = await client.PostAsJsonAsync("/BaggageMatches", new { reportId = 1, foundBaggageId = 1, decision = 2 });
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Decide_UnknownReport_ShouldReturnNotFound()
+    {
+        var client = await _factory.GetAuthenticatedClientAsync(
+            CustomWebApplicationFactory<Program>.EmployeeEmail, CustomWebApplicationFactory<Program>.EmployeePassword);
+
+        var response = await client.PostAsJsonAsync("/BaggageMatches", new { reportId = 999999, foundBaggageId = 1, decision = 2 });
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

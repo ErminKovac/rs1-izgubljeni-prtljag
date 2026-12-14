@@ -198,7 +198,7 @@ export class FoundBaggageComponent
         },
         error: (err: HttpErrorResponse) => {
           this.stopLoading();
-          // 409 = potvrđeno poklapanje (kad dođu #9/#10) → upozorenje, ne greška
+          // 409 = potvrđeno poklapanje (#10) → upozorenje, ne greška
           this.dialogHelper
             .open({
               type: err.status === 409 ? DialogType.WARNING : DialogType.ERROR,

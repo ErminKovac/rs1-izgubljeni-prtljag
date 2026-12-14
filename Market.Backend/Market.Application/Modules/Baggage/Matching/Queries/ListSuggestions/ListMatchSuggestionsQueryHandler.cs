@@ -3,7 +3,8 @@ namespace Market.Application.Modules.Baggage.Matching.Queries.ListSuggestions;
 /// <summary>
 /// Two steps:
 /// 1) SQL finds CANDIDATE pairs cheaply: an open report and a found item that was found after the flight took off
-///    and shares at least the tag, the flight or the airport. Pairs that share nothing never leave the database.
+///    and shares at least the tag, the flight or the airport. Pairs that share nothing never leave the database,
+///    and neither do pairs already decided or found items already confirmed (#10).
 /// 2) C# scores each candidate (BaggageMatchScorer), drops low scores, sorts by score and pages the list.
 /// The score cannot be sorted in SQL (word comparison of descriptions), which is why paging is done in memory.
 /// </summary>
@@ -20,7 +21,9 @@ public sealed class ListMatchSuggestionsQueryHandler(IAppDbContext ctx)
         if (request.ReportId is not null)
             reports = reports.Where(r => r.Id == request.ReportId);
 
-        var found = ctx.FoundBaggage.AsNoTracking();
+        // a found item already confirmed for some report is not offered any more (#10)
+        var found = ctx.FoundBaggage.AsNoTracking()
+            .Where(f => !ctx.BaggageMatches.Any(m => m.FoundBaggageId == f.Id && m.Status == BaggageMatchStatus.Confirmed));
         if (request.FoundBaggageId is not null)
             found = found.Where(f => f.Id == request.FoundBaggageId);
         if (request.AirportId is not null)
@@ -31,6 +34,8 @@ public sealed class ListMatchSuggestionsQueryHandler(IAppDbContext ctx)
                 from r in reports
                 from f in found
                 where f.FoundAtUtc >= r.Flight!.DepartureTimeUtc // a bag cannot be found before its flight took off
+                      // a pair the employee already decided on (confirmed or rejected) is not suggested again (#10)
+                      && !ctx.BaggageMatches.Any(m => m.ReportId == r.Id && m.FoundBaggageId == f.Id)
                       && ((r.TagNumber != null && f.TagNumber == r.TagNumber)
                           || f.FlightId == r.FlightId
                           || f.AirportId == r.Flight!.ArrivalAirportId)

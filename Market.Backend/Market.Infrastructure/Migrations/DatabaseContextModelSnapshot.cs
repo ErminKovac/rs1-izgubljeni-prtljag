@@ -22,6 +22,71 @@ namespace Market.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Market.Domain.Entities.Baggage.BaggageMatchEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DecidedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DecidedById")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FoundBaggageId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("ReportId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DecidedById");
+
+                    b.HasIndex("FoundBaggageId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_BaggageMatches_FoundBaggageId_Confirmed")
+                        .HasFilter("[Status] = 1 AND [IsDeleted] = 0");
+
+                    b.HasIndex("ReportId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_BaggageMatches_ReportId_Confirmed")
+                        .HasFilter("[Status] = 1 AND [IsDeleted] = 0");
+
+                    b.HasIndex("ReportId", "FoundBaggageId")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.ToTable("BaggageMatches", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_BaggageMatches_Score", "[Score] BETWEEN 0 AND 100");
+
+                            t.HasCheckConstraint("CK_BaggageMatches_Status", "[Status] BETWEEN 1 AND 2");
+                        });
+                });
+
             modelBuilder.Entity("Market.Domain.Entities.Baggage.FoundBaggageEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -1065,6 +1130,33 @@ namespace Market.Infrastructure.Migrations
                             IsoCode = "TR",
                             Name = "Turska"
                         });
+                });
+
+            modelBuilder.Entity("Market.Domain.Entities.Baggage.BaggageMatchEntity", b =>
+                {
+                    b.HasOne("Market.Domain.Entities.Identity.MarketUserEntity", "DecidedBy")
+                        .WithMany()
+                        .HasForeignKey("DecidedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Market.Domain.Entities.Baggage.FoundBaggageEntity", "FoundBaggage")
+                        .WithMany()
+                        .HasForeignKey("FoundBaggageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Market.Domain.Entities.Baggage.LostBaggageReportEntity", "Report")
+                        .WithMany()
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("DecidedBy");
+
+                    b.Navigation("FoundBaggage");
+
+                    b.Navigation("Report");
                 });
 
             modelBuilder.Entity("Market.Domain.Entities.Baggage.FoundBaggageEntity", b =>
