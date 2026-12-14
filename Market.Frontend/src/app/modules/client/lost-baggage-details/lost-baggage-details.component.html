@@ -22,8 +22,8 @@
         <div class="label">{{ 'LOST_BAGGAGE.REFERENCE_NUMBER' | translate }}</div>
         <h1 class="reference">{{ report.referenceNumber }}</h1>
       </div>
-      <span class="status-chip big" [attr.data-tone]="statusTone(report.status)">
-        {{ statusLabelKey(report.status) | translate }}
+      <span class="status-chip big" [attr.data-tone]="report.status | baggageStatusTone">
+        {{ report.status | baggageStatus | translate }}
       </span>
     </div>
 
@@ -44,7 +44,7 @@
                   <mat-icon>check</mat-icon>
                 }
               </span>
-              <span class="step-label">{{ statusLabelKey(step) | translate }}</span>
+              <span class="step-label">{{ step | baggageStatus | translate }}</span>
             </li>
           }
         </ol>
@@ -62,13 +62,13 @@
           <dt>{{ 'LOST_BAGGAGE.DETAILS.FROM' | translate }}</dt>
           <dd>
             {{ report.departureAirportIataCode }} – {{ report.departureAirportName }}
-            <div class="muted">{{ report.flightDepartureTimeUtc | date: 'dd.MM.yyyy. HH:mm' }}</div>
+            <div class="muted">{{ report.flightDepartureTimeUtc | appDate }}</div>
           </dd>
 
           <dt>{{ 'LOST_BAGGAGE.DETAILS.TO' | translate }}</dt>
           <dd>
             {{ report.arrivalAirportIataCode }} – {{ report.arrivalAirportName }}
-            <div class="muted">{{ report.flightArrivalTimeUtc | date: 'dd.MM.yyyy. HH:mm' }}</div>
+            <div class="muted">{{ report.flightArrivalTimeUtc | appDate }}</div>
           </dd>
         </dl>
       </mat-card>
@@ -78,7 +78,7 @@
         <h2><mat-icon>luggage</mat-icon> {{ 'LOST_BAGGAGE.DETAILS.BAGGAGE' | translate }}</h2>
         <dl class="facts">
           <dt>{{ 'LOST_BAGGAGE.TYPE' | translate }}</dt>
-          <dd>{{ typeLabelKey(report.baggageType) | translate }}</dd>
+          <dd>{{ report.baggageType | baggageType | translate }}</dd>
 
           <dt>{{ 'LOST_BAGGAGE.COLOR' | translate }}</dt>
           <dd>{{ report.color }}</dd>
@@ -87,7 +87,7 @@
           <dd class="mono">{{ report.tagNumber ?? '–' }}</dd>
 
           <dt>{{ 'LOST_BAGGAGE.REPORTED_AT' | translate }}</dt>
-          <dd>{{ report.reportedAtUtc | date: 'dd.MM.yyyy. HH:mm' }}</dd>
+          <dd>{{ report.reportedAtUtc | appDate }}</dd>
         </dl>
       </mat-card>
     </div>
@@ -103,20 +103,20 @@
       <ol class="history">
         @for (h of historyNewestFirst; track $index) {
           <li>
-            <span class="history-dot" [attr.data-tone]="statusTone(h.newStatus)"></span>
+            <span class="history-dot" [attr.data-tone]="h.newStatus | baggageStatusTone"></span>
             <div class="history-body">
               <div class="history-title">
                 @if (h.oldStatus === null) {
                   {{ 'LOST_BAGGAGE.HISTORY.CREATED' | translate }}
-                  <span class="status-chip" [attr.data-tone]="statusTone(h.newStatus)">{{ statusLabelKey(h.newStatus) | translate }}</span>
+                  <span class="status-chip" [attr.data-tone]="h.newStatus | baggageStatusTone">{{ h.newStatus | baggageStatus | translate }}</span>
                 } @else {
-                  <span class="status-chip" [attr.data-tone]="statusTone(h.oldStatus)">{{ statusLabelKey(h.oldStatus) | translate }}</span>
+                  <span class="status-chip" [attr.data-tone]="h.oldStatus | baggageStatusTone">{{ h.oldStatus | baggageStatus | translate }}</span>
                   <mat-icon class="arrow">arrow_forward</mat-icon>
-                  <span class="status-chip" [attr.data-tone]="statusTone(h.newStatus)">{{ statusLabelKey(h.newStatus) | translate }}</span>
+                  <span class="status-chip" [attr.data-tone]="h.newStatus | baggageStatusTone">{{ h.newStatus | baggageStatus | translate }}</span>
                 }
               </div>
               <div class="history-meta">
-                {{ h.changedAtUtc | date: 'dd.MM.yyyy. HH:mm' }} · {{ changedByLabelKey(h.changedBy) | translate }}
+                {{ h.changedAtUtc | appDate }} · {{ changedByLabelKey(h.changedBy) | translate }}
               </div>
               @if (h.note) {
                 <div class="history-note">{{ h.note }}</div>

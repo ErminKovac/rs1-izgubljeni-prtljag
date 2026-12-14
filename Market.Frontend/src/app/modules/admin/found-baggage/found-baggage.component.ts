@@ -55,7 +55,6 @@ export class FoundBaggageComponent
 
   readonly displayedColumns = ['foundAt', 'airport', 'type', 'color', 'tag', 'description', 'actions'];
   readonly baggageTypes = BAGGAGE_TYPE_OPTIONS;
-  readonly typeLabelKey = baggageTypeLabelKey;
 
   readonly searchControl = new FormControl('', { nonNullable: true });
   readonly airportFilter = new FormControl<number | null>(null);

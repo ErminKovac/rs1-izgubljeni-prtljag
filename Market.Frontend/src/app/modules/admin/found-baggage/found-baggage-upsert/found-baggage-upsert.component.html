@@ -63,7 +63,7 @@
           @for (f of flights; track f.id) {
             <mat-option [value]="f.id">
               {{ f.flightNumber }} · {{ f.departureAirportIataCode }} → {{ f.arrivalAirportIataCode }} ·
-              {{ f.departureTimeUtc | date: 'dd.MM. HH:mm' }}
+              {{ f.departureTimeUtc | appDate: 'short' }}
             </mat-option>
           }
         </mat-select>

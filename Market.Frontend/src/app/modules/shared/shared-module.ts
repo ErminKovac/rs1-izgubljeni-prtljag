@@ -14,6 +14,9 @@ import { CurrencySelectorComponent } from './components/currency-selector/curren
 import { StoreHeaderComponent } from './components/store-header/store-header.component';
 import { MoneyPipe } from './pipes/money.pipe';
 import { ApiUrlPipe } from './pipes/api-url.pipe';
+import { AppDatePipe } from './pipes/app-date.pipe';
+import { AmountPipe } from './pipes/amount.pipe';
+import { BaggageStatusPipe, BaggageStatusTonePipe, BaggageTypePipe } from './pipes/baggage.pipes';
 import { HasRoleDirective } from './directives/has-role.directive';
 
 
@@ -29,6 +32,12 @@ import { HasRoleDirective } from './directives/has-role.directive';
     StoreHeaderComponent,
     MoneyPipe,
     ApiUrlPipe,
+    // regional formats and baggage labels (#30)
+    AppDatePipe,
+    AmountPipe,
+    BaggageStatusPipe,
+    BaggageStatusTonePipe,
+    BaggageTypePipe,
     HasRoleDirective
   ],
   imports: [
@@ -56,6 +65,11 @@ import { HasRoleDirective } from './directives/has-role.directive';
     StoreHeaderComponent,
     MoneyPipe,
     ApiUrlPipe,
+    AppDatePipe,
+    AmountPipe,
+    BaggageStatusPipe,
+    BaggageStatusTonePipe,
+    BaggageTypePipe,
     HasRoleDirective,
     materialModules
   ]

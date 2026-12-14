@@ -1,4 +1,5 @@
 ﻿using Market.API;
+using Market.API.Localization;
 using Market.API.Middleware;
 using Market.Application;
 using Market.Infrastructure;
@@ -77,6 +78,9 @@ public partial class Program
                     });
             });
 
+            // Regional settings (#30): bs-BA numbers and dates, from appsettings.json "Localization:Culture"
+            var appCulture = builder.Configuration.ConfigureAppCulture();
+
             var app = builder.Build();
 
             // ---------------------------------------------------------
@@ -92,6 +96,9 @@ public partial class Program
             // Request logging is the outermost middleware, so it also measures the exception handler
             // and logs the final status code (e.g. 404/409/500 set by MarketExceptionHandler).
             app.UseMiddleware<RequestResponseLoggingMiddleware>();
+
+            // Culture of the request (numbers and dates in messages); before everything that writes messages
+            app.UseAppLocalization(appCulture);
 
             // Global exception handler (IExceptionHandler)
             app.UseExceptionHandler();

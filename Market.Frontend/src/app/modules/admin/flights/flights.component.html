@@ -101,12 +101,12 @@
         <!-- DatePipe bez zone = lokalno vrijeme korisnika (server šalje UTC sa "Z") -->
         <ng-container matColumnDef="departure">
           <th mat-header-cell *matHeaderCellDef>{{ 'FLIGHTS.DEPARTURE' | translate }}</th>
-          <td mat-cell *matCellDef="let f">{{ f.departureTimeUtc | date: 'dd.MM.yyyy. HH:mm' }}</td>
+          <td mat-cell *matCellDef="let f">{{ f.departureTimeUtc | appDate }}</td>
         </ng-container>
 
         <ng-container matColumnDef="arrival">
           <th mat-header-cell *matHeaderCellDef>{{ 'FLIGHTS.ARRIVAL' | translate }}</th>
-          <td mat-cell *matCellDef="let f">{{ f.arrivalTimeUtc | date: 'dd.MM.yyyy. HH:mm' }}</td>
+          <td mat-cell *matCellDef="let f">{{ f.arrivalTimeUtc | appDate }}</td>
         </ng-container>
 
         <ng-container matColumnDef="actions">

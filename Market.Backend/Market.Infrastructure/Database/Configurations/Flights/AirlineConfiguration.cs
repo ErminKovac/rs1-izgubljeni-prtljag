@@ -1,3 +1,4 @@
+using System.Globalization;
 using Market.Domain.Entities.Flights;
 
 namespace Market.Infrastructure.Database.Configurations.Flights;
@@ -10,10 +11,12 @@ public sealed class AirlineConfiguration : IEntityTypeConfiguration<AirlineEntit
         builder
             .ToTable("Airlines", t =>
             {
-                t.HasCheckConstraint("CK_Airlines_MaxCompensationAmount",
-                    $"[MaxCompensationAmount] > 0 AND [MaxCompensationAmount] <= {AirlineEntity.Constraints.MaxCompensationAmountLimit}");
-                t.HasCheckConstraint("CK_Airlines_SearchPeriodDays",
-                    $"[SearchPeriodDays] BETWEEN {AirlineEntity.Constraints.SearchPeriodDaysMin} AND {AirlineEntity.Constraints.SearchPeriodDaysMax}");
+                // SQL text is always written with the invariant culture: with bs-BA a decimal like 1.5 would become "1,5"
+                // and break the SQL (the app culture is bs-BA since #30).
+                t.HasCheckConstraint("CK_Airlines_MaxCompensationAmount", string.Create(CultureInfo.InvariantCulture,
+                    $"[MaxCompensationAmount] > 0 AND [MaxCompensationAmount] <= {AirlineEntity.Constraints.MaxCompensationAmountLimit}"));
+                t.HasCheckConstraint("CK_Airlines_SearchPeriodDays", string.Create(CultureInfo.InvariantCulture,
+                    $"[SearchPeriodDays] BETWEEN {AirlineEntity.Constraints.SearchPeriodDaysMin} AND {AirlineEntity.Constraints.SearchPeriodDaysMax}"));
             });
 
         builder

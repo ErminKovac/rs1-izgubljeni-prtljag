@@ -5,8 +5,7 @@ import { map, of, startWith, switchMap } from 'rxjs';
 import { LostBaggageApiService } from '../../../api-services/lost-baggage/lost-baggage-api.service';
 import {
   CreateLostBaggageReportCommand,
-  CreateLostBaggageReportResult,
-  lostBaggageStatusLabelKey
+  CreateLostBaggageReportResult
 } from '../../../api-services/lost-baggage/lost-baggage-api.model';
 import { BAGGAGE_TYPE_OPTIONS, BaggageType } from '../../../api-services/found-baggage/found-baggage-api.model';
 import { FlightsApiService } from '../../../api-services/flights/flights-api.service';
@@ -52,7 +51,6 @@ export class ReportLostBaggageComponent implements OnInit {
   readonly colorMaxLength = COLOR_MAX_LENGTH;
   readonly descriptionMaxLength = DESCRIPTION_MAX_LENGTH;
   readonly baggageTypes = BAGGAGE_TYPE_OPTIONS;
-  readonly statusLabelKey = lostBaggageStatusLabelKey;
   /** the datepicker does not offer days after today */
   readonly today = new Date();
 

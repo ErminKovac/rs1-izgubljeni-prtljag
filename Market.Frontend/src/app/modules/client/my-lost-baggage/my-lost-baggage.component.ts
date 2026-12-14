@@ -6,12 +6,9 @@ import { LostBaggageApiService } from '../../../api-services/lost-baggage/lost-b
 import {
   LOST_BAGGAGE_STATUS_OPTIONS,
   LostBaggageStatus,
-  lostBaggageStatusLabelKey,
-  lostBaggageStatusTone,
   ListMyLostBaggageReportsQueryDto,
   ListMyLostBaggageReportsRequest
 } from '../../../api-services/lost-baggage/lost-baggage-api.model';
-import { baggageTypeLabelKey } from '../../../api-services/found-baggage/found-baggage-api.model';
 import { BaseListPagedComponent } from '../../../core/components/base-classes/base-list-paged-component';
 import { getErrorMessage } from '../../../core/interceptors/error-logging-interceptor.service';
 
@@ -33,9 +30,6 @@ export class MyLostBaggageComponent
   private destroyRef = inject(DestroyRef);
 
   readonly statuses = LOST_BAGGAGE_STATUS_OPTIONS;
-  readonly statusLabelKey = lostBaggageStatusLabelKey;
-  readonly statusTone = lostBaggageStatusTone;
-  readonly typeLabelKey = baggageTypeLabelKey;
 
   readonly searchControl = new FormControl('', { nonNullable: true });
   readonly statusFilter = new FormControl<LostBaggageStatus | null>(null);

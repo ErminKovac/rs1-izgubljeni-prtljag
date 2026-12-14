@@ -8,11 +8,8 @@ import {
   GetMyLostBaggageReportByIdQueryDto,
   LOST_BAGGAGE_HAPPY_PATH,
   LostBaggageStatus,
-  lostBaggageStatusLabelKey,
-  lostBaggageStatusTone,
   StatusChangedBy
 } from '../../../api-services/lost-baggage/lost-baggage-api.model';
-import { baggageTypeLabelKey } from '../../../api-services/found-baggage/found-baggage-api.model';
 import { getErrorMessage } from '../../../core/interceptors/error-logging-interceptor.service';
 
 /**
@@ -31,9 +28,6 @@ export class LostBaggageDetailsComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
 
   readonly steps = LOST_BAGGAGE_HAPPY_PATH;
-  readonly statusLabelKey = lostBaggageStatusLabelKey;
-  readonly statusTone = lostBaggageStatusTone;
-  readonly typeLabelKey = baggageTypeLabelKey;
 
   report: GetMyLostBaggageReportByIdQueryDto | null = null;
   isLoading = true;

@@ -87,7 +87,7 @@
             </span>
             <span>
               {{ 'CONVERTER.RATE_DATE' | translate }}:
-              {{ result.rateDateUtc | date: 'dd.MM.yyyy' : 'UTC' }}
+              {{ result.rateDateUtc | appDate: 'date' : 'UTC' }}
             </span>
           </div>
         </div>
