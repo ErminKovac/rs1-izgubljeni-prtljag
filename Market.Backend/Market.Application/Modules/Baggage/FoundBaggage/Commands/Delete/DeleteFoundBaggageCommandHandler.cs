@@ -11,16 +11,10 @@ public sealed class DeleteFoundBaggageCommandHandler(IAppDbContext ctx)
         if (baggage is null)
             throw new MarketNotFoundException($"Pronađeni prtljag (ID={request.Id}) nije pronađen.");
 
-        // RULE OF ISSUE #8: found baggage with a CONFIRMED match cannot be deleted (409).
-        // Matches (BaggageMatchEntity) come with issues #9 (proposal) and #10 (confirm / reject).
-        // Until then no match can exist, so the rule cannot be broken. When #9/#10 add the table,
-        // replace the line below with a real query, e.g.:
-        //
-        //   var hasConfirmedMatch = await ctx.BaggageMatches.AnyAsync(
-        //       m => m.FoundBaggageId == baggage.Id && m.Status == BaggageMatchStatus.Confirmed, ct);
-        //
-        // (unit test DeleteFoundBaggage_WithConfirmedMatch_... is then added in FoundBaggageUnitTests).
-        var hasConfirmedMatch = false;
+        // RULE OF ISSUE #8: found baggage with a CONFIRMED match (#10) cannot be deleted (409):
+        // the passenger is waiting for exactly this bag.
+        var hasConfirmedMatch = await ctx.BaggageMatches.AnyAsync(
+            m => m.FoundBaggageId == baggage.Id && m.Status == BaggageMatchStatus.Confirmed, ct);
 
         if (hasConfirmedMatch)
             throw new MarketConflictException(

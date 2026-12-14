@@ -20,7 +20,7 @@
   grid-template-columns: 84px minmax(0, 1fr) 32px minmax(0, 1fr);
   grid-template-areas:
     'score report link found'
-    'score reasons reasons reasons';
+    'score reasons reasons actions';
   gap: 8px 16px;
   align-items: start;
   padding: 16px;
@@ -118,6 +118,14 @@
   gap: 6px;
 }
 
+.actions {
+  grid-area: actions;
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .reason {
   display: inline-flex;
   align-items: center;
@@ -156,7 +164,8 @@
     grid-template-areas:
       'score report'
       'score found'
-      'reasons reasons';
+      'reasons reasons'
+      'actions actions';
   }
 
   .link-icon {

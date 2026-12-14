@@ -103,7 +103,7 @@
               <p class="description" [matTooltip]="s.found.description">{{ s.found.description }}</p>
             </div>
 
-            <!-- WHY -->
+            <!-- WHY + DECISION (#10) -->
             <div class="reasons">
               @for (r of s.reasons; track r) {
                 <span class="reason">
@@ -111,6 +111,19 @@
                   {{ reasonLabelKey(r) | translate }}
                 </span>
               }
+            </div>
+
+            <div class="actions">
+              <button mat-stroked-button color="warn" type="button" [disabled]="isLoading"
+                      (click)="onDecide(s, Decision.Rejected)">
+                <mat-icon>close</mat-icon>
+                {{ 'MATCHES.REJECT' | translate }}
+              </button>
+              <button mat-flat-button color="primary" type="button" [disabled]="isLoading"
+                      (click)="onDecide(s, Decision.Confirmed)">
+                <mat-icon>check</mat-icon>
+                {{ 'MATCHES.CONFIRM' | translate }}
+              </button>
             </div>
           </article>
         }

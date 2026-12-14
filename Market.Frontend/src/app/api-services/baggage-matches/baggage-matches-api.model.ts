@@ -26,6 +26,28 @@ export function matchReasonLabelKey(reason: MatchReason): string {
   return REASON_KEYS[reason] ?? '';
 }
 
+/** The employee's decision – SAME numbers as BaggageMatchStatus.cs (#10) */
+export enum BaggageMatchStatus {
+  Confirmed = 1,
+  Rejected = 2
+}
+
+/** Body of POST /BaggageMatches – corresponds to: DecideMatchCommand.cs */
+export interface DecideMatchCommand {
+  reportId: number;
+  foundBaggageId: number;
+  decision: BaggageMatchStatus;
+  note?: string | null;
+}
+
+/** Corresponds to: DecideMatchResult */
+export interface DecideMatchResult {
+  id: number;
+  status: BaggageMatchStatus;
+  score: number;
+  reportStatus: LostBaggageStatus;
+}
+
 /** Default lowest score, same as BaggageMatchScorer.DefaultMinScore */
 export const DEFAULT_MIN_SCORE = 30;
 
