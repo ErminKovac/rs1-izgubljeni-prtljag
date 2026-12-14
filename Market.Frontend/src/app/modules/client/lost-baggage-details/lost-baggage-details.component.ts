@@ -9,14 +9,15 @@ import {
   LOST_BAGGAGE_HAPPY_PATH,
   LostBaggageStatus,
   lostBaggageStatusLabelKey,
-  lostBaggageStatusTone
+  lostBaggageStatusTone,
+  StatusChangedBy
 } from '../../../api-services/lost-baggage/lost-baggage-api.model';
 import { baggageTypeLabelKey } from '../../../api-services/found-baggage/found-baggage-api.model';
 import { getErrorMessage } from '../../../core/interceptors/error-logging-interceptor.service';
 
 /**
- * Details of one of my reports (/client/lost-baggage/:id, #7): current status, flight and baggage.
- * The status history comes with #11.
+ * Details of one of my reports (/client/lost-baggage/:id, #7): current status, flight and baggage,
+ * and the status history (#11).
  */
 @Component({
   selector: 'app-lost-baggage-details',
@@ -67,6 +68,23 @@ export class LostBaggageDetailsComponent implements OnInit {
           }
         }
       });
+  }
+
+  /** translation key of "who changed it" in the history */
+  changedByLabelKey(changedBy: StatusChangedBy): string {
+    switch (changedBy) {
+      case StatusChangedBy.Passenger:
+        return 'LOST_BAGGAGE.HISTORY.BY_YOU';
+      case StatusChangedBy.Staff:
+        return 'LOST_BAGGAGE.HISTORY.BY_STAFF';
+      default:
+        return 'LOST_BAGGAGE.HISTORY.BY_SYSTEM';
+    }
+  }
+
+  /** newest change on top, as in a timeline */
+  get historyNewestFirst() {
+    return [...(this.report?.statusHistory ?? [])].reverse();
   }
 
   /** the search ended without the bag (declared lost / compensated) → no "normal path" steps */

@@ -25,6 +25,7 @@ public interface IAppDbContext
 
     DbSet<FoundBaggageEntity> FoundBaggage { get; }
     DbSet<LostBaggageReportEntity> LostBaggageReports { get; }
+    DbSet<LostBaggageStatusHistoryEntity> LostBaggageStatusHistory { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

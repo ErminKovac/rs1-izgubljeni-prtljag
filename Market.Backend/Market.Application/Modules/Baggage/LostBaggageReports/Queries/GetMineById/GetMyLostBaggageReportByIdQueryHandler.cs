@@ -31,7 +31,22 @@ public sealed class GetMyLostBaggageReportByIdQueryHandler(IAppDbContext ctx, IA
                 Color = x.Color,
                 Description = x.Description,
                 Status = x.Status,
-                ReportedAtUtc = x.ReportedAtUtc
+                ReportedAtUtc = x.ReportedAtUtc,
+                // EF turns this into a second query over LostBaggageStatusHistory (one per report, not per row)
+                StatusHistory = x.StatusHistory
+                    .OrderBy(h => h.ChangedAtUtc)
+                    .ThenBy(h => h.Id)
+                    .Select(h => new LostBaggageStatusHistoryItemDto
+                    {
+                        OldStatus = h.OldStatus,
+                        NewStatus = h.NewStatus,
+                        ChangedAtUtc = h.ChangedAtUtc,
+                        ChangedBy = h.ChangedById == null ? StatusChangedBy.System
+                            : h.ChangedById == passengerId ? StatusChangedBy.Passenger
+                            : StatusChangedBy.Staff,
+                        Note = h.Note
+                    })
+                    .ToList()
             })
             .FirstOrDefaultAsync(ct);
 

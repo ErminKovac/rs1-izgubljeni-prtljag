@@ -38,10 +38,10 @@ public sealed class CreateLostBaggageReportCommandHandler(IAppDbContext ctx, IAp
             TagNumber = tagNumber,
             BaggageType = request.BaggageType,
             Color = request.Color.Trim(),
-            Description = request.Description.Trim(),
-            Status = LostBaggageStatus.Reported,
-            ReportedAtUtc = now
+            Description = request.Description.Trim()
         };
+        // status Reported + the first history row (#11), both in one place in the entity
+        report.MarkReported(passengerId, now);
 
         ctx.LostBaggageReports.Add(report);
         await ctx.SaveChangesAsync(ct);

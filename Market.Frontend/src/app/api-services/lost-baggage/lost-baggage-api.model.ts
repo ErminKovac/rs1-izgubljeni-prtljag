@@ -151,4 +151,24 @@ export interface GetMyLostBaggageReportByIdQueryDto {
   status: LostBaggageStatus;
   /** ISO, UTC */
   reportedAtUtc: string;
+  /** all status changes, oldest first (#11) */
+  statusHistory: LostBaggageStatusHistoryItemDto[];
+}
+
+/** Who changed the status, as the passenger sees it – SAME numbers as StatusChangedBy.cs */
+export enum StatusChangedBy {
+  Passenger = 1,
+  Staff = 2,
+  System = 3
+}
+
+/** Corresponds to: LostBaggageStatusHistoryItemDto.cs */
+export interface LostBaggageStatusHistoryItemDto {
+  /** null for the first row (report created) */
+  oldStatus: LostBaggageStatus | null;
+  newStatus: LostBaggageStatus;
+  /** ISO, UTC */
+  changedAtUtc: string;
+  changedBy: StatusChangedBy;
+  note: string | null;
 }

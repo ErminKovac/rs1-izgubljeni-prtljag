@@ -137,4 +137,33 @@ public class LostBaggageReportIntegrationTests
         var azraPage = await azra.GetFromJsonAsync<PageResult<ListMyLostBaggageReportsQueryDto>>($"/LostBaggageReports/my?search={tag}");
         Assert.Empty(azraPage!.Items);
     }
+
+    [Fact]
+    public async Task ChangeStatus_PassengerForbidden_StaffChangesIt_PassengerSeesHistory()
+    {
+        var nina = await _factory.GetAuthenticatedClientAsync(PassengerEmail, PassengerPassword);
+        var flight = await FindFlightAsync(nina, departed: true);
+        var created = await nina.PostAsJsonAsync("/LostBaggageReports", Body(flight.Id, $"ZX{Random.Shared.Next(100000, 999999)}"));
+        var report = (await created.Content.ReadFromJsonAsync<CreateLostBaggageReportResult>())!;
+
+        // a passenger cannot move their own report forward
+        var own = await nina.PutAsJsonAsync($"/LostBaggageReports/{report.Id}/status", new { NewStatus = (int)LostBaggageStatus.Searching });
+        Assert.Equal(HttpStatusCode.Forbidden, own.StatusCode);
+
+        var employee = await _factory.GetAuthenticatedClientAsync(
+            CustomWebApplicationFactory<Program>.EmployeeEmail, CustomWebApplicationFactory<Program>.EmployeePassword);
+
+        var skip = await employee.PutAsJsonAsync($"/LostBaggageReports/{report.Id}/status", new { NewStatus = (int)LostBaggageStatus.Delivered });
+        Assert.Equal(HttpStatusCode.Conflict, skip.StatusCode);
+
+        var ok = await employee.PutAsJsonAsync($"/LostBaggageReports/{report.Id}/status",
+            new { NewStatus = (int)LostBaggageStatus.Searching, Note = "Provjera trake 3" });
+        Assert.Equal(HttpStatusCode.NoContent, ok.StatusCode);
+
+        var details = await nina.GetFromJsonAsync<GetMyLostBaggageReportByIdQueryDto>($"/LostBaggageReports/my/{report.Id}");
+        Assert.Equal(LostBaggageStatus.Searching, details!.Status);
+        Assert.Equal(2, details.StatusHistory.Count);
+        Assert.Equal(StatusChangedBy.Staff, details.StatusHistory[1].ChangedBy);
+        Assert.Equal("Provjera trake 3", details.StatusHistory[1].Note);
+    }
 }

@@ -190,6 +190,84 @@
   }
 }
 
+// status history (#11): vertical timeline, newest on top
+.history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    position: relative;
+    display: flex;
+    gap: 14px;
+    padding-bottom: 18px;
+
+    // vertical line to the next (older) row
+    &:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      top: 16px;
+      left: 6px;
+      bottom: 0;
+      width: 2px;
+      background: #e0e0e0;
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+  }
+}
+
+.history-dot {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: client-page.$primary-blue;
+
+  &[data-tone='progress'] {
+    background: #ef9c00;
+  }
+
+  &[data-tone='done'] {
+    background: #2e7d32;
+  }
+
+  &[data-tone='lost'] {
+    background: #c62828;
+  }
+}
+
+.history-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-weight: 500;
+
+  .arrow {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: client-page.$text-light;
+  }
+}
+
+.history-meta {
+  margin-top: 4px;
+  font-size: 13px;
+  color: client-page.$text-light;
+}
+
+.history-note {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-left: 3px solid client-page.$light-blue;
+  font-size: 14px;
+}
+
 @media (max-width: 700px) {
   .grid {
     grid-template-columns: 1fr;
