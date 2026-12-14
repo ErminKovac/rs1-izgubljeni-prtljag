@@ -165,7 +165,8 @@
       "AIRLINES": "Aviokompanije",
       "USERS": "Korisnici",
       "FLIGHTS": "Letovi",
-      "FOUND_BAGGAGE": "Pronađeni prtljag"
+      "FOUND_BAGGAGE": "Pronađeni prtljag",
+      "MATCH_SUGGESTIONS": "Prijedlozi poklapanja"
     }
   },
   "ADMIN_SETTINGS": {
@@ -420,6 +421,24 @@
       "STROLLER": "Dječija kolica",
       "OTHER": "Ostalo"
     },
+  "MATCHES": {
+    "TITLE": "Prijedlozi poklapanja",
+    "SUBTITLE": "Sistem poredi prijave izgubljenog prtljaga s pronađenim prtljagom (let, oznaka, vrsta, boja, opis) i daje ocjenu od 0 do 100.",
+    "FOUND_AT_AIRPORT": "Pronađen na aerodromu",
+    "MIN_SCORE": "Najmanja ocjena",
+    "REPORT": "Prijava",
+    "FOUND": "Pronađeno",
+    "NO_FLIGHT": "Bez leta",
+    "NO_DATA": "Nema prijedloga s ovom ocjenom.",
+    "REASON": {
+      "SAME_TAG": "Ista oznaka",
+      "SAME_FLIGHT": "Isti let",
+      "SAME_AIRPORT": "Isti aerodrom",
+      "SAME_TYPE": "Ista vrsta",
+      "SIMILAR_COLOR": "Slična boja",
+      "SIMILAR_DESCRIPTION": "Sličan opis"
+    }
+  },
   "COMMON": {
     "YES": "Da",
     "NO": "Ne",

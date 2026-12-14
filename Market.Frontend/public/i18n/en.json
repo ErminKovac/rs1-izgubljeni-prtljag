@@ -165,7 +165,8 @@
       "AIRLINES": "Airlines",
       "USERS": "Users",
       "FLIGHTS": "Flights",
-      "FOUND_BAGGAGE": "Found baggage"
+      "FOUND_BAGGAGE": "Found baggage",
+      "MATCH_SUGGESTIONS": "Match suggestions"
     }
   },
   "ADMIN_SETTINGS": {
@@ -420,6 +421,24 @@
       "STROLLER": "Stroller",
       "OTHER": "Other"
     },
+  "MATCHES": {
+    "TITLE": "Match suggestions",
+    "SUBTITLE": "The system compares lost baggage reports with found baggage (flight, tag, type, colour, description) and gives a score from 0 to 100.",
+    "FOUND_AT_AIRPORT": "Found at airport",
+    "MIN_SCORE": "Minimum score",
+    "REPORT": "Report",
+    "FOUND": "Found",
+    "NO_FLIGHT": "No flight",
+    "NO_DATA": "No suggestions with this score.",
+    "REASON": {
+      "SAME_TAG": "Same tag",
+      "SAME_FLIGHT": "Same flight",
+      "SAME_AIRPORT": "Same airport",
+      "SAME_TYPE": "Same type",
+      "SIMILAR_COLOR": "Similar colour",
+      "SIMILAR_DESCRIPTION": "Similar description"
+    }
+  },
   "COMMON": {
     "YES": "Yes",
     "NO": "No",
