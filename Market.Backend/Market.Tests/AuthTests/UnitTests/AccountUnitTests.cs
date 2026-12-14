@@ -63,6 +63,18 @@ public class AccountUnitTests
     }
 
     [Fact]
+    public void AccessToken_HasShortEmailClaim_ForTheFrontend()
+    {
+        // the frontend decodes the token and reads payload.email (client home page: "Prijavljeni ste kao ...")
+        var user = new MarketUserEntity { Id = 7, Firstname = "Test", Lastname = "Kupac", Email = "kupac@test.local" };
+
+        var tokens = CreateJwtTokenService().IssueTokens(user);
+        var payload = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler().ReadJwtToken(tokens.AccessToken);
+
+        Assert.Equal("kupac@test.local", payload.Claims.Single(c => c.Type == "email").Value);
+    }
+
+    [Fact]
     public async Task ResetPassword_ExpiredToken_ThrowsFieldErrorOnToken()
     {
         // Arrange: a token issued now...

@@ -34,6 +34,10 @@ public sealed class JwtTokenService : IJwtTokenService
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new(ClaimTypes.NameIdentifier,   user.Id.ToString()),
             new(ClaimTypes.Email,            user.Email),
+            // ClaimTypes.Email is written into the token as a long URI ("http://schemas.xmlsoap.org/.../emailaddress"),
+            // but the frontend reads the short standard name "email" (jwt-payload.dto.ts). Without this claim
+            // the client home page showed "Prijavljeni ste kao {{email}}." (the backend keeps reading ClaimTypes.Email).
+            new(JwtRegisteredClaimNames.Email, user.Email),
             new("is_admin",    user.IsAdmin.ToString().ToLowerInvariant()),
             new("is_manager",  user.IsManager.ToString().ToLowerInvariant()),
             new("is_employee", user.IsEmployee.ToString().ToLowerInvariant()),
