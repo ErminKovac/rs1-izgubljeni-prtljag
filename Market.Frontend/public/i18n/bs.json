@@ -393,6 +393,13 @@
         "TO": "Dolazak",
         "TAG_NUMBER": "Oznaka prtljaga"
       },
+      "HISTORY": {
+        "TITLE": "Historija statusa",
+        "CREATED": "Prijava kreirana:",
+        "BY_YOU": "Vi",
+        "BY_STAFF": "Osoblje aerodroma",
+        "BY_SYSTEM": "Sistem"
+      },
       "REPORT": {
         "TITLE": "Prijavi izgubljeni prtljag",
         "INTRO": "Izaberite dan i let s kojeg prtljag nije stigao, pa opišite prtljag što preciznije. Opis koristimo da ga uporedimo s pronađenim prtljagom.",

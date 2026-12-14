@@ -22,4 +22,29 @@ public sealed class GetMyLostBaggageReportByIdQueryDto
 
     public required LostBaggageStatus Status { get; init; }
     public required DateTime ReportedAtUtc { get; init; }
+
+    /// <summary>All status changes, oldest first (#11).</summary>
+    public required List<LostBaggageStatusHistoryItemDto> StatusHistory { get; init; }
+}
+
+public sealed class LostBaggageStatusHistoryItemDto
+{
+    public LostBaggageStatus? OldStatus { get; init; }
+    public required LostBaggageStatus NewStatus { get; init; }
+    public required DateTime ChangedAtUtc { get; init; }
+
+    /// <summary>
+    /// Who changed it, as the passenger sees it: Passenger (themselves), Staff (employee, courier, admin) or System.
+    /// Staff names are not shown to passengers.
+    /// </summary>
+    public required StatusChangedBy ChangedBy { get; init; }
+
+    public string? Note { get; init; }
+}
+
+public enum StatusChangedBy
+{
+    Passenger = 1,
+    Staff = 2,
+    System = 3
 }

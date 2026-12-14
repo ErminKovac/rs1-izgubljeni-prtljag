@@ -96,5 +96,35 @@
       <h2>{{ 'COMMON.DESCRIPTION' | translate }}</h2>
       <p class="description">{{ report.description }}</p>
     </mat-card>
+
+    <!-- STATUS HISTORY (#11): newest first -->
+    <mat-card class="section-card">
+      <h2><mat-icon>history</mat-icon> {{ 'LOST_BAGGAGE.HISTORY.TITLE' | translate }}</h2>
+      <ol class="history">
+        @for (h of historyNewestFirst; track $index) {
+          <li>
+            <span class="history-dot" [attr.data-tone]="statusTone(h.newStatus)"></span>
+            <div class="history-body">
+              <div class="history-title">
+                @if (h.oldStatus === null) {
+                  {{ 'LOST_BAGGAGE.HISTORY.CREATED' | translate }}
+                  <span class="status-chip" [attr.data-tone]="statusTone(h.newStatus)">{{ statusLabelKey(h.newStatus) | translate }}</span>
+                } @else {
+                  <span class="status-chip" [attr.data-tone]="statusTone(h.oldStatus)">{{ statusLabelKey(h.oldStatus) | translate }}</span>
+                  <mat-icon class="arrow">arrow_forward</mat-icon>
+                  <span class="status-chip" [attr.data-tone]="statusTone(h.newStatus)">{{ statusLabelKey(h.newStatus) | translate }}</span>
+                }
+              </div>
+              <div class="history-meta">
+                {{ h.changedAtUtc | date: 'dd.MM.yyyy. HH:mm' }} · {{ changedByLabelKey(h.changedBy) | translate }}
+              </div>
+              @if (h.note) {
+                <div class="history-note">{{ h.note }}</div>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+    </mat-card>
   }
 </div>

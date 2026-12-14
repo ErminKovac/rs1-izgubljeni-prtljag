@@ -434,9 +434,17 @@ public static class DynamicDataSeeder
 
         foreach (var item in items)
         {
-            item.Status = LostBaggageStatus.Reported;
+            // status Reported + first history row (#11), at the time the passenger reported it
+            item.MarkReported(item.PassengerId, item.ReportedAtUtc);
             item.CreatedAtUtc = now;
         }
+
+        // Azra's sports bag: an employee already started the search, so "My reports" shows a history with two rows
+        var employeeId = await context.Users
+            .Where(u => u.Email == "employee@market.local")
+            .Select(u => (int?)u.Id)
+            .FirstOrDefaultAsync();
+        items[3].ChangeStatus(LostBaggageStatus.Searching, employeeId, now.Date.AddHours(8), "Provjeravamo prtljag s leta u Istanbulu.");
 
         context.LostBaggageReports.AddRange(items);
         await context.SaveChangesAsync();

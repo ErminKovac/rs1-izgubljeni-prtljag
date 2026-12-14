@@ -1,6 +1,8 @@
+using Market.Application.Modules.Baggage.LostBaggageReports.Commands.ChangeStatus;
 using Market.Application.Modules.Baggage.LostBaggageReports.Commands.Create;
 using Market.Application.Modules.Baggage.LostBaggageReports.Queries.GetMineById;
 using Market.Application.Modules.Baggage.LostBaggageReports.Queries.ListMine;
+using Market.Shared.Constants;
 
 namespace Market.API.Controllers;
 
@@ -41,5 +43,18 @@ public class LostBaggageReportsController(ISender sender) : ControllerBase
     public async Task<GetMyLostBaggageReportByIdQueryDto> GetMineById(int id, CancellationToken ct)
     {
         return await sender.Send(new GetMyLostBaggageReportByIdQuery { Id = id }, ct);
+    }
+
+    /// <summary>
+    /// PUT /LostBaggageReports/42/status { newStatus, note } → 204; only staff (#11).
+    /// A status that cannot follow the current one → 409; every change is written to the history.
+    /// </summary>
+    [HttpPut("{id:int}/status")]
+    [Authorize(Policy = PolicyNames.Staff)]
+    public async Task ChangeStatus(int id, ChangeLostBaggageStatusCommand command, CancellationToken ct)
+    {
+        // ID from the route takes precedence
+        command.Id = id;
+        await sender.Send(command, ct);
     }
 }

@@ -41,12 +41,87 @@ public class LostBaggageReportEntity : BaseEntity
     /// </summary>
     public string Description { get; set; } = string.Empty;
 
-    public LostBaggageStatus Status { get; set; } = LostBaggageStatus.Reported;
+    /// <summary>
+    /// Current status. The setter is private: the status changes only through <see cref="ChangeStatus"/>,
+    /// so every change is also written to <see cref="StatusHistory"/> (#11).
+    /// </summary>
+    public LostBaggageStatus Status { get; private set; } = LostBaggageStatus.Reported;
+
+    /// <summary>
+    /// All status changes, oldest first (#11).
+    /// </summary>
+    public List<LostBaggageStatusHistoryEntity> StatusHistory { get; private set; } = [];
 
     /// <summary>
     /// When the passenger reported it (UTC), set by the server.
     /// </summary>
     public DateTime ReportedAtUtc { get; set; }
+
+    /// <summary>
+    /// Which status can follow which. Anything else is a mistake (e.g. Reported → Delivered skips the search and delivery).
+    /// Normal path: Reported → Searching → Matched → OutForDelivery → Delivered.
+    /// Matched → Searching: the passenger said the found item is not theirs (#12).
+    /// DeclaredLost → Matched: the bag turned up after it was declared lost.
+    /// Delivered and Compensated are final.
+    /// </summary>
+    private static readonly Dictionary<LostBaggageStatus, LostBaggageStatus[]> AllowedTransitions = new()
+    {
+        [LostBaggageStatus.Reported] = [LostBaggageStatus.Searching, LostBaggageStatus.Matched],
+        [LostBaggageStatus.Searching] = [LostBaggageStatus.Matched, LostBaggageStatus.DeclaredLost],
+        [LostBaggageStatus.Matched] = [LostBaggageStatus.OutForDelivery, LostBaggageStatus.Searching],
+        [LostBaggageStatus.OutForDelivery] = [LostBaggageStatus.Delivered],
+        [LostBaggageStatus.DeclaredLost] = [LostBaggageStatus.Compensated, LostBaggageStatus.Matched],
+        [LostBaggageStatus.Delivered] = [],
+        [LostBaggageStatus.Compensated] = []
+    };
+
+    /// <summary>
+    /// Statuses that may follow the current one (e.g. for a dropdown on the staff side).
+    /// </summary>
+    public IReadOnlyList<LostBaggageStatus> NextStatuses => AllowedTransitions[Status];
+
+    public bool CanChangeTo(LostBaggageStatus newStatus) => AllowedTransitions[Status].Contains(newStatus);
+
+    /// <summary>
+    /// First history row of a new report: (none) → Reported, by the passenger.
+    /// </summary>
+    public void MarkReported(int passengerId, DateTime nowUtc)
+    {
+        if (StatusHistory.Count > 0)
+            throw new InvalidOperationException("Prijava već ima historiju statusa.");
+
+        Status = LostBaggageStatus.Reported;
+        ReportedAtUtc = nowUtc;
+        StatusHistory.Add(new LostBaggageStatusHistoryEntity
+        {
+            OldStatus = null,
+            NewStatus = LostBaggageStatus.Reported,
+            ChangedAtUtc = nowUtc,
+            ChangedById = passengerId
+        });
+    }
+
+    /// <summary>
+    /// The ONLY way to change the status: checks the transition and writes a history row.
+    /// Handlers call <see cref="CanChangeTo"/> first and return 409 with a clear message;
+    /// this exception is only a safety net for a programming mistake.
+    /// </summary>
+    /// <param name="changedById">Who changed it; null = the system (scheduler).</param>
+    public void ChangeStatus(LostBaggageStatus newStatus, int? changedById, DateTime nowUtc, string? note = null)
+    {
+        if (!CanChangeTo(newStatus))
+            throw new InvalidOperationException($"Status {Status} ne može preći u {newStatus}.");
+
+        StatusHistory.Add(new LostBaggageStatusHistoryEntity
+        {
+            OldStatus = Status,
+            NewStatus = newStatus,
+            ChangedAtUtc = nowUtc,
+            ChangedById = changedById,
+            Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim()
+        });
+        Status = newStatus;
+    }
 
     /// <summary>
     /// The number shown to the passenger, e.g. id 42 → "LB000042". Not stored, it is made from the id.

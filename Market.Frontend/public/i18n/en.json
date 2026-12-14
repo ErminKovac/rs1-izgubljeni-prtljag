@@ -393,6 +393,13 @@
         "TO": "Arrival",
         "TAG_NUMBER": "Baggage tag"
       },
+      "HISTORY": {
+        "TITLE": "Status history",
+        "CREATED": "Report created:",
+        "BY_YOU": "You",
+        "BY_STAFF": "Airport staff",
+        "BY_SYSTEM": "System"
+      },
       "REPORT": {
         "TITLE": "Report lost baggage",
         "INTRO": "Pick the day and the flight your baggage did not arrive with, then describe the baggage as precisely as you can. We use the description to compare it with found baggage.",

@@ -52,6 +52,10 @@ public class MyLostBaggageReportsUnitTests
             DepartureTimeUtc = Now.AddDays(-2), ArrivalTimeUtc = Now.AddDays(-2).AddHours(2)
         };
 
+        // users first, so they have ids for the first history row
+        context.AddRange(azra, nina, flight);
+        await context.SaveChangesAsync();
+
         var azraOld = Report(azra, flight, "TK483920", "Crveni kofer", LostBaggageStatus.Searching, Now.AddDays(-2));
         var azraNew = Report(azra, flight, null, "Plava torba s opremom za ronjenje", LostBaggageStatus.Reported, Now.AddHours(-1));
         var ninaReport = Report(nina, flight, "TK551207", "Crni ranac", LostBaggageStatus.Reported, Now.AddHours(-2));
@@ -62,17 +66,23 @@ public class MyLostBaggageReportsUnitTests
     }
 
     private static LostBaggageReportEntity Report(MarketUserEntity passenger, FlightEntity flight, string? tag,
-        string description, LostBaggageStatus status, DateTime reportedAt) => new()
+        string description, LostBaggageStatus status, DateTime reportedAt)
     {
-        Passenger = passenger,
-        Flight = flight,
-        TagNumber = tag,
-        BaggageType = BaggageType.Suitcase,
-        Color = "crvena",
-        Description = description,
-        Status = status,
-        ReportedAtUtc = reportedAt
-    };
+        var report = new LostBaggageReportEntity
+        {
+            Passenger = passenger,
+            Flight = flight,
+            TagNumber = tag,
+            BaggageType = BaggageType.Suitcase,
+            Color = "crvena",
+            Description = description
+        };
+        // the status has a private setter (#11): it changes only through the entity's methods
+        report.MarkReported(passenger.Id, reportedAt);
+        if (status != LostBaggageStatus.Reported)
+            report.ChangeStatus(status, changedById: null, reportedAt.AddHours(1));
+        return report;
+    }
 
     private static Task<PageResult<ListMyLostBaggageReportsQueryDto>> ListAsync(Data d, MarketUserEntity user,
         ListMyLostBaggageReportsQuery query) =>
