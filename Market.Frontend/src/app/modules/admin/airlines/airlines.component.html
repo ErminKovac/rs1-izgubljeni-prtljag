@@ -57,7 +57,7 @@
 
         <ng-container matColumnDef="maxCompensation">
           <th mat-header-cell *matHeaderCellDef>{{ 'AIRLINES.MAX_COMPENSATION' | translate }}</th>
-          <td mat-cell *matCellDef="let airline">{{ airline.maxCompensationAmount | number: '1.2-2' }} KM</td>
+          <td mat-cell *matCellDef="let airline">{{ airline.maxCompensationAmount | amount }}</td>
         </ng-container>
 
         <ng-container matColumnDef="searchPeriod">

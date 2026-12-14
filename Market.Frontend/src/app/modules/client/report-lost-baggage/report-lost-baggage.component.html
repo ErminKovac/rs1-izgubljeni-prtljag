@@ -16,18 +16,18 @@
         <dd class="reference">{{ created.referenceNumber }}</dd>
 
         <dt>{{ 'LOST_BAGGAGE.STATUS_LABEL' | translate }}</dt>
-        <dd><span class="status-chip">{{ statusLabelKey(created.status) | translate }}</span></dd>
+        <dd><span class="status-chip" [attr.data-tone]="created.status | baggageStatusTone">{{ created.status | baggageStatus | translate }}</span></dd>
 
         @if (createdFlight) {
           <dt>{{ 'LOST_BAGGAGE.FLIGHT' | translate }}</dt>
           <dd>
             {{ createdFlight.flightNumber }} · {{ createdFlight.departureAirportIataCode }} →
-            {{ createdFlight.arrivalAirportIataCode }} · {{ createdFlight.departureTimeUtc | date: 'dd.MM.yyyy. HH:mm' }}
+            {{ createdFlight.arrivalAirportIataCode }} · {{ createdFlight.departureTimeUtc | appDate }}
           </dd>
         }
 
         <dt>{{ 'LOST_BAGGAGE.REPORTED_AT' | translate }}</dt>
-        <dd>{{ created.reportedAtUtc | date: 'dd.MM.yyyy. HH:mm' }}</dd>
+        <dd>{{ created.reportedAtUtc | appDate }}</dd>
       </dl>
 
       <div class="actions">
@@ -71,7 +71,7 @@
               @for (f of flights; track f.id) {
                 <mat-option [value]="f.id">
                   {{ f.flightNumber }} · {{ f.departureAirportIataCode }} → {{ f.arrivalAirportIataCode }} ·
-                  {{ f.departureTimeUtc | date: 'HH:mm' }}
+                  {{ f.departureTimeUtc | appDate: 'time' }}
                 </mat-option>
               }
             </mat-select>

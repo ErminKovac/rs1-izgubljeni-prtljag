@@ -31,7 +31,7 @@ public static class AirlineCommandRules
             .Cascade(CascadeMode.Stop)
             .GreaterThan(0).WithMessage("Maksimalni iznos odštete mora biti veći od 0.")
             .LessThanOrEqualTo(AirlineEntity.Constraints.MaxCompensationAmountLimit)
-                .WithMessage($"Maksimalni iznos odštete može biti najviše {AirlineEntity.Constraints.MaxCompensationAmountLimit:0} KM.")
+                .WithMessage($"Maksimalni iznos odštete može biti najviše {AirlineEntity.Constraints.MaxCompensationAmountLimit:N0} KM.")
             .PrecisionScale(18, 2, true).WithMessage("Iznos može imati najviše 2 decimale.")
             .OverridePropertyName("MaxCompensationAmount");
 

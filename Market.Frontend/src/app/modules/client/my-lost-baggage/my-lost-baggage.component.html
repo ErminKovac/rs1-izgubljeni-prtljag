@@ -67,12 +67,12 @@
           <div class="item-main">
             <div class="item-top">
               <span class="reference">{{ r.referenceNumber }}</span>
-              <span class="status-chip" [attr.data-tone]="statusTone(r.status)">
-                {{ statusLabelKey(r.status) | translate }}
+              <span class="status-chip" [attr.data-tone]="r.status | baggageStatusTone">
+                {{ r.status | baggageStatus | translate }}
               </span>
             </div>
             <div class="item-baggage">
-              {{ typeLabelKey(r.baggageType) | translate }}, {{ r.color }}
+              {{ r.baggageType | baggageType | translate }}, {{ r.color }}
               @if (r.tagNumber) {
                 <span class="tag">· {{ r.tagNumber }}</span>
               }
@@ -80,9 +80,9 @@
             <div class="item-meta">
               <mat-icon>flight</mat-icon>
               {{ r.flightNumber }} · {{ r.departureAirportIataCode }} → {{ r.arrivalAirportIataCode }} ·
-              {{ r.flightDepartureTimeUtc | date: 'dd.MM.yyyy.' }}
+              {{ r.flightDepartureTimeUtc | appDate: 'date' }}
               <span class="dot">•</span>
-              {{ 'LOST_BAGGAGE.REPORTED_AT' | translate }} {{ r.reportedAtUtc | date: 'dd.MM.yyyy. HH:mm' }}
+              {{ 'LOST_BAGGAGE.REPORTED_AT' | translate }} {{ r.reportedAtUtc | appDate }}
             </div>
           </div>
           <mat-icon class="chevron">chevron_right</mat-icon>

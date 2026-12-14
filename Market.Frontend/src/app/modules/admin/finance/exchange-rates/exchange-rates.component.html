@@ -112,7 +112,7 @@
 
         <ng-container matColumnDef="validFromUtc">
           <th mat-header-cell *matHeaderCellDef>{{ 'EXCHANGE_RATES.VALID_FROM' | translate }}</th>
-          <td mat-cell *matCellDef="let rate">{{ rate.validFromUtc | date: 'dd.MM.yyyy' : 'UTC' }}</td>
+          <td mat-cell *matCellDef="let rate">{{ rate.validFromUtc | appDate: 'date' : 'UTC' }}</td>
         </ng-container>
 
         <ng-container matColumnDef="source">
